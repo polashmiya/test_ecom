@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // development-only mock API (plain Node, not part of the app)
+    "mock/**",
   ]),
 ]);
 

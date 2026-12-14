@@ -1,36 +1,98 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Storefront
 
-## Getting Started
+Public e-commerce site (shop) for the RediX ERP. Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · TanStack Query · Zustand.
 
-First, run the development server:
+The admin / back panel is a separate project. This app only reads the public **Store API** (`/api/store/v1/...`) described in *Ecommerce-Backend-Changes-FrontEnd-Guide* (section 3, storefront tasks S1–S9).
+
+## Run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev          # http://localhost:3000
+npm run dev:mock     # same, but against a local mock Store API (mock/), for when the real one is not ready
+npm run build && npm start
+npm run check        # typecheck + lint
+npm run format       # prettier (incl. Tailwind class order)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Configuration (one place each)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| What | Where |
+|------|-------|
+| Backend base URL | `NEXT_PUBLIC_API_BASE_URL` in `.env` (override per machine in `.env.local`) |
+| Domain used to find the site | browser hostname; `NEXT_PUBLIC_DOMAIN_OVERRIDE` overrides it (`.env.development` sets `shop.princebazar.com` for `npm run dev`) |
+| Colours / themes | `src/theme/tokens.ts` (default palette) and `src/theme/presets.ts` (switchable themes, `defaultThemeId`) |
+| Radius, shadows, layout width | `@theme` block in `src/app/globals.css` |
+| Font | `src/theme/fonts.ts` |
+| Every button style | `src/components/ui/button.tsx` (`buttonVariants`) |
+| UI text / languages | `src/i18n/messages/en.ts`, languages registered in `src/i18n/config.ts` |
+| Rows per home section, page size, banner speed, currency, start-up loader design | `src/config/store.ts` (preview the loaders at `/dev/loaders` in dev) |
+| Features not built on the backend (cart) | `src/config/features.ts` |
+| Logo | `src/config/brand.ts` + `public/brand/logo.png` (the site name comes from the API) |
+| URLs | `src/config/routes.ts` |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`NEXT_PUBLIC_*` values are built into the bundle: restart `npm run dev` / rebuild after changing them.
 
-## Learn More
+### Change the look
 
-To learn more about Next.js, take a look at the following resources:
+* **Colours:** every colour in the UI is a token (`bg-primary`, `text-price`, `border-border` …). Edit the values in `tokens.ts` to restyle everything, or add a preset in `presets.ts` — it appears in the header's theme switcher automatically. Each preset has a light and a dark set.
+* **Shape:** `--radius-card`, `--radius-control`, `--shadow-card` … in `globals.css`.
+* Components never contain raw colour values, so no component needs editing for a new theme.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Add a language
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Copy `src/i18n/messages/en.ts` to e.g. `bn.ts` and translate the values (TypeScript reports missing keys).
+2. Add it to `dictionaries` and `numberLocales` in `src/i18n/config.ts`.
+3. Pass the locale to `<I18nProvider locale=…>` (a switcher can be added then). The Bengali font fallback is already loaded.
 
-## Deploy on Vercel
+## Architecture
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+src/
+  app/                    routes only (thin pages that render feature components)
+    page.tsx              group home                         /            (S2)
+    shop/[businessUnitId]/
+      layout.tsx          shop gate: valid unit + branch chosen (S4)
+      page.tsx            business unit home                 /shop/1      (S5)
+      products/           all products, ?search=, ?tag=      (S6)
+      category/[categoryId]/[subCategoryId]/                 (S6)
+      section/[sectionId]/  "See all" of a home section      (S6)
+      product/[itemId]/   product page                       (S7)
+  config/                 env, routes, store settings, feature switches, brand
+  theme/                  colour tokens, presets, theme script/store, switcher
+  i18n/                   dictionaries, provider, typed t()
+  lib/
+    api/                  fetch client (envelope, errors, 429 gate), media URLs
+    query/                QueryClient defaults, query keys, API error events
+    utils/ hooks/         small helpers
+  components/
+    ui/                   design-system primitives (Button, Badge, Dialog, …)
+    layout/               header, footer, app shell, splash
+  features/               one folder per domain, each with types / api / hooks / components
+    site/                 by-domain, group home, concerns (S1, S2)
+    branch/               branch choice and picker (S4)
+    shop/                 shop scope context, gate, unit home (S5)
+    banners/              banner slider (S3)
+    popup/                pop-up banner + frequency rules (S8)
+    catalog/              categories, rows, product list, cards (S5, S6)
+    product/              product page (S7)
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Why the app renders in the browser.** The site is found from the browser's domain (S1), and the Store API rate-limits per client IP (120 requests/min, guide 3.8). If this Next.js server fetched the data, every visitor would share the server's IP and the limit. So all Store API calls go straight from the visitor's browser (CORS is enabled on the API), and images load directly from the API host (`<img>`, not the Next.js image optimiser) for the same reason. Server-side rendering for SEO can be added later once the backend reads the real client IP behind a proxy.
+
+**Rules from the guide that the code follows**
+
+* Store envelope + HTTP status → `StoreApiError` with `code` (`src/lib/api/client.ts`). 404 codes show "not found" states; 429 blocks further calls until `Retry-After` and shows a friendly message (never retried in a loop); network / 5xx get one retry and a retry button.
+* Branch-dependent data has `branchId` in its query key: a branch change refetches and late responses for the old branch are ignored.
+* Lists are shown in API order (no client re-sorting). Stock is only "In stock" / "Out of stock". Price is the regular price; the only badge from banners is `OfferText`.
+* Cart, checkout, login and orders are not built on the backend: their buttons are visible but disabled (`features.cart = false`), and no URL is called for them. The product page still keeps the chosen size and quantity.
+* The pop-up: "Once per visit" remembers `BannerID` + `VersionNo` in sessionStorage (a higher version shows again); "Every time" shows on each page open.
+* `DetailDescription` HTML is sanitised (DOMPurify) before rendering.
+
+## Open questions for the backend
+
+1. The deployed server answers only `site/by-domain`; the other store endpoints (`site/home`, `catalog/*`, `media/*`) return 401, so this build is not deployed yet. Also `Account.Domain` is not set: `shop.princebazar.com` gives `SITE_NOT_FOUND` (script 04).
+2. Please add `Access-Control-Expose-Headers: Retry-After` so the browser can read it on 429 (until then the app waits 60 s).
+3. "Every time the page opens" pop-up: is "each page open" a full page load / entering the group home or a unit (current behaviour), or every route change?
+4. Banners have no image or colour in the API; slides use theme gradients. Is a banner image planned?
+5. No logo per account / business unit in the API; the logo is a static file for now.
