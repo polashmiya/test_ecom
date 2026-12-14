@@ -29,7 +29,7 @@ export function QuantityStepper({
     <div className="flex items-center gap-3">
       <div
         className={cn(
-          'inline-flex h-11 items-center rounded-control border border-border bg-surface',
+          'inline-flex h-12 items-center gap-1 rounded-pill bg-surface-muted p-1 ring-1 ring-border/70',
           disabled && 'pointer-events-none opacity-45',
         )}
       >
@@ -38,14 +38,14 @@ export function QuantityStepper({
           disabled={disabled || value <= min}
           onClick={() => onChange(round(Math.max(min, value - step)))}
           aria-label={t('product.decrease')}
-          className="grid size-11 place-items-center text-muted-foreground hover:text-primary disabled:opacity-40"
+          className="grid size-10 place-items-center rounded-pill bg-surface text-foreground shadow-sm transition-colors hover:bg-primary hover:text-primary-foreground disabled:opacity-40 disabled:hover:bg-surface disabled:hover:text-foreground"
         >
           <Minus className="size-4" />
         </button>
         <output
           aria-live="polite"
           aria-label={t('product.quantity')}
-          className="min-w-12 text-center font-semibold tabular-nums"
+          className="min-w-14 text-center text-base font-bold tabular-nums"
         >
           {formatNumber(value)}
         </output>
@@ -54,7 +54,7 @@ export function QuantityStepper({
           disabled={disabled}
           onClick={() => onChange(round(value + step))}
           aria-label={t('product.increase')}
-          className="grid size-11 place-items-center text-muted-foreground hover:text-primary disabled:opacity-40"
+          className="grid size-10 place-items-center rounded-pill bg-surface text-foreground shadow-sm transition-colors hover:bg-primary hover:text-primary-foreground disabled:opacity-40 disabled:hover:bg-surface disabled:hover:text-foreground"
         >
           <Plus className="size-4" />
         </button>

@@ -1,5 +1,6 @@
 'use client';
 
+import { ZoomIn } from 'lucide-react';
 import { useState, type PointerEvent } from 'react';
 import { useT } from '@/i18n/i18n-provider';
 import { cn } from '@/lib/utils/cn';
@@ -24,10 +25,10 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
   };
 
   return (
-    <div className="flex flex-col gap-3 lg:sticky lg:top-[calc(var(--spacing-header)+1rem)]">
+    <div className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--spacing-header)+1.5rem)]">
       <div
         className={cn(
-          'relative aspect-square overflow-hidden rounded-card border border-border bg-surface',
+          'relative aspect-square overflow-hidden rounded-hero bg-media shadow-card ring-1 ring-border/70',
           current && (zoomed ? 'cursor-zoom-out' : 'cursor-zoom-in'),
         )}
         onPointerEnter={(e) => current && e.pointerType === 'mouse' && setZoomed(true)}
@@ -44,15 +45,20 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
           path={current}
           alt={t('product.imageOf', { number: active + 1, name })}
           loading="eager"
-          className="size-full transition-transform duration-200 ease-out"
+          className="size-full object-contain p-6 transition-transform duration-200 ease-out"
           style={{ transform: zoomed ? 'scale(2.2)' : undefined, transformOrigin: origin }}
           draggable={false}
         />
+        {current && !zoomed && (
+          <span className="pointer-events-none absolute bottom-4 left-4 inline-flex items-center gap-1.5 rounded-pill bg-surface/85 px-3 py-1.5 text-[11px] font-semibold text-muted-foreground shadow-sm ring-1 ring-border/60 backdrop-blur">
+            <ZoomIn className="size-3.5" />
+            {t('product.zoomHint')}
+          </span>
+        )}
       </div>
-      {current && <p className="text-xs text-muted-foreground">{t('product.zoomHint')}</p>}
 
       {images.length > 1 && (
-        <ul className="scrollbar-none flex gap-2 overflow-x-auto">
+        <ul className="scrollbar-none flex gap-2.5 overflow-x-auto p-0.5">
           {images.map((image, i) => (
             <li key={image} className="shrink-0">
               <button
@@ -61,11 +67,11 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
                 aria-label={t('product.imageOf', { number: i + 1, name })}
                 aria-current={i === active}
                 className={cn(
-                  'block size-16 overflow-hidden rounded-control border-2 bg-surface transition-colors sm:size-20',
-                  i === active ? 'border-primary' : 'border-transparent hover:border-border',
+                  'block size-18 overflow-hidden rounded-control bg-media ring-2 transition-[box-shadow,opacity] sm:size-20',
+                  i === active ? 'ring-primary' : 'opacity-70 ring-border/70 hover:opacity-100',
                 )}
               >
-                <ApiImage path={image} alt="" className="size-full" />
+                <ApiImage path={image} alt="" className="size-full object-contain p-1.5" />
               </button>
             </li>
           ))}

@@ -15,21 +15,33 @@ export function StateMessage({ icon, title, text, action, className, tone = 'neu
   return (
     <div
       role={tone === 'danger' ? 'alert' : 'status'}
-      className={cn('flex flex-col items-center gap-2 px-4 py-12 text-center', className)}
+      className={cn('flex animate-rise flex-col items-center gap-2 px-4 py-14 text-center', className)}
     >
       {icon && (
-        <div
-          className={cn(
-            'mb-2 grid size-14 place-items-center rounded-pill [&_svg]:size-6',
-            tone === 'danger' ? 'bg-danger-soft text-danger' : 'bg-primary-soft text-primary',
-          )}
-        >
-          {icon}
+        <div className="relative mb-4">
+          {/* soft halo */}
+          <span
+            aria-hidden
+            className={cn(
+              'absolute -inset-3 rounded-pill opacity-60 blur-md',
+              tone === 'danger' ? 'bg-danger-soft' : 'bg-primary-soft',
+            )}
+          />
+          <div
+            className={cn(
+              'relative grid size-16 place-items-center rounded-pill ring-8 [&_svg]:size-7',
+              tone === 'danger'
+                ? 'bg-danger-soft text-danger ring-danger-soft/50'
+                : 'bg-primary-soft text-primary ring-primary-soft/50',
+            )}
+          >
+            {icon}
+          </div>
         </div>
       )}
-      <h2 className="text-lg font-bold">{title}</h2>
-      {text && <p className="max-w-md text-sm text-muted-foreground">{text}</p>}
-      {action && <div className="mt-3 flex flex-wrap justify-center gap-2">{action}</div>}
+      <h2 className="font-display text-2xl font-semibold tracking-tight">{title}</h2>
+      {text && <p className="max-w-md text-sm leading-relaxed text-muted-foreground">{text}</p>}
+      {action && <div className="mt-4 flex flex-wrap justify-center gap-2.5">{action}</div>}
     </div>
   );
 }

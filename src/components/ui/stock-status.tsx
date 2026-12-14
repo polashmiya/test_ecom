@@ -9,12 +9,17 @@ export function StockStatus({ inStock, className }: { inStock: boolean; classNam
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 text-xs font-medium',
+        'inline-flex items-center gap-1.5 text-xs font-semibold',
         inStock ? 'text-success' : 'text-danger',
         className,
       )}
     >
-      <span aria-hidden className={cn('size-1.5 rounded-pill', inStock ? 'bg-success' : 'bg-danger')} />
+      <span aria-hidden className="relative flex size-2">
+        {inStock && (
+          <span className="absolute inset-0 animate-ping rounded-pill bg-success/40 [animation-duration:2.4s]" />
+        )}
+        <span className={cn('relative size-2 rounded-pill', inStock ? 'bg-success' : 'bg-danger')} />
+      </span>
       {inStock ? t('product.inStock') : t('product.outOfStock')}
     </span>
   );

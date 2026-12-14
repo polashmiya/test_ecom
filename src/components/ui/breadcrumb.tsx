@@ -16,14 +16,14 @@ export function Breadcrumb({ items, className }: { items: BreadcrumbItem[]; clas
   const t = useT();
   return (
     <nav aria-label={t('catalog.breadcrumb')} className={cn('text-[13px] text-muted-foreground', className)}>
-      <ol className="flex flex-wrap items-center gap-1">
+      <ol className="flex flex-wrap items-center gap-1.5">
         {items.map((item, index) => {
           const last = index === items.length - 1;
           return (
             <Fragment key={`${item.label}-${index}`}>
               <li className="min-w-0">
                 {item.href && !last ? (
-                  <Link href={item.href} className="font-medium hover:text-primary hover:underline">
+                  <Link href={item.href} className="font-medium transition-colors hover:text-primary">
                     {item.label}
                   </Link>
                 ) : (
@@ -37,7 +37,7 @@ export function Breadcrumb({ items, className }: { items: BreadcrumbItem[]; clas
               </li>
               {!last && (
                 <li aria-hidden>
-                  <ChevronRight className="size-3.5" />
+                  <ChevronRight className="size-3.5 opacity-50" />
                 </li>
               )}
             </Fragment>

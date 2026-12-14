@@ -6,7 +6,8 @@ import { startupLoaders, storeConfig, type StartupLoader } from '@/config/store'
 import { cn } from '@/lib/utils/cn';
 
 const descriptions: Record<StartupLoader, string> = {
-  skeleton: 'Page-shaped placeholder (header, sidebar, banner, cards) with a soft sweep. Nothing flashes: the real page replaces it in place.',
+  skeleton:
+    'Page-shaped placeholder (header, sidebar, banner, cards) with a soft sweep. Nothing flashes: the real page replaces it in place.',
   logo: 'Still logo with a thin sliding bar. Appears only if loading takes longer than 400 ms.',
   spinner: 'Still logo inside a slowly turning ring. Appears only after 400 ms.',
   topbar: 'Minimal: empty page with a slim progress line on the top edge.',
@@ -47,7 +48,7 @@ export function LoaderPreview() {
               )}
             </div>
             <div className="relative aspect-[16/10] overflow-hidden rounded-card border border-border shadow-card">
-              <div className="absolute inset-0 origin-top-left scale-50 [width:200%] [height:200%]">
+              <div className="absolute inset-0 [height:200%] [width:200%] origin-top-left scale-50">
                 <SamplePage />
                 {/* key restarts the loader each cycle, like a fresh page load */}
                 <AppSplash key={cycle} variant={variant} embedded ready={ready} />

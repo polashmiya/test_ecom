@@ -21,15 +21,10 @@ export function ProductCard({ product, className }: { product: ProductSummary; c
   const href = routes.product(businessUnit.BusinessUnitID, product.ItemID);
 
   return (
-    <article
-      className={cn(
-        'group relative flex h-full flex-col rounded-card border border-border bg-surface p-3 transition-[box-shadow,border-color] duration-200 hover:border-primary/40 hover:shadow-card-hover',
-        className,
-      )}
-    >
+    <article className={cn('group relative flex h-full card-hover flex-col card-surface p-2', className)}>
       <Link
         href={href}
-        className="relative block overflow-hidden rounded-control bg-white"
+        className="relative block overflow-hidden rounded-inner bg-media"
         aria-label={t('product.viewDetails', { name: product.ItemName })}
         tabIndex={-1}
       >
@@ -37,13 +32,13 @@ export function ProductCard({ product, className }: { product: ProductSummary; c
           path={product.ImageUrl}
           alt={product.ItemName}
           className={cn(
-            'aspect-square w-full object-contain p-2 transition-transform duration-300 group-hover:scale-105',
-            !product.IsInStock && 'opacity-60 grayscale-[35%]',
+            'aspect-square w-full object-contain p-4 transition-transform duration-500 ease-out group-hover:scale-[1.06]',
+            !product.IsInStock && 'opacity-55 grayscale-[40%]',
           )}
-          placeholderClassName="bg-surface-muted p-0"
+          placeholderClassName="bg-soft-well p-0"
         />
         {(product.IsFeatured || product.IsBestSelling) && (
-          <span className="absolute top-1.5 left-1.5 flex flex-col items-start gap-1">
+          <span className="absolute top-2 left-2 flex flex-col items-start gap-1">
             {product.IsBestSelling && (
               <Badge variant="accent">
                 <TrendingUp />
@@ -51,34 +46,42 @@ export function ProductCard({ product, className }: { product: ProductSummary; c
               </Badge>
             )}
             {product.IsFeatured && (
-              <Badge variant="primary">
-                <Sparkles />
+              <Badge variant="glass">
+                <Sparkles className="text-accent" />
                 {t('product.featured')}
               </Badge>
             )}
           </span>
         )}
+        {!product.IsInStock && (
+          <span className="absolute inset-x-2 bottom-2 rounded-pill bg-foreground/80 py-1 text-center text-[11px] font-semibold text-background backdrop-blur">
+            {t('product.outOfStock')}
+          </span>
+        )}
       </Link>
 
-      <div className="flex flex-1 flex-col items-center gap-1 pt-3 text-center">
-        <h3 className="line-clamp-2 min-h-[2.5rem] text-sm leading-5 font-semibold">
-          <Link href={href} className="after:absolute after:inset-0 hover:text-primary">
+      <div className="flex flex-1 flex-col gap-2 px-1.5 pt-3 pb-1.5">
+        <h3 className="line-clamp-2 min-h-10 text-[13.5px] leading-5 font-semibold text-foreground/90">
+          <Link href={href} className="transition-colors after:absolute after:inset-0 hover:text-primary">
             {product.ItemName}
           </Link>
         </h3>
-        <Price value={product.Price} unit={product.UomName} className="[&>span:first-child]:text-lg" />
-        <StockStatus inStock={product.IsInStock} />
-        <Button
-          size="sm"
-          variant="outline"
-          block
-          className="relative z-10 mt-2 h-9 border-primary/30 font-semibold text-primary hover:border-primary hover:bg-primary hover:text-primary-foreground"
-          disabled={!features.cart || !product.IsInStock}
-          title={features.cart ? undefined : t('product.cartComingSoon')}
-        >
-          <ShoppingBag />
-          {t('product.addToCart')}
-        </Button>
+        <div className="mt-auto flex items-end justify-between gap-2">
+          <div className="flex min-w-0 flex-col gap-1">
+            <Price value={product.Price} unit={product.UomName} className="[&>span:first-child]:text-[1.05rem]" />
+            {product.IsInStock && <StockStatus inStock className="text-[11px]" />}
+          </div>
+          <Button
+            size="icon"
+            shape="pill"
+            className="relative z-10 shrink-0"
+            disabled={!features.cart || !product.IsInStock}
+            aria-label={`${t('product.addToCart')}: ${product.ItemName}`}
+            title={features.cart ? t('product.addToCart') : t('product.cartComingSoon')}
+          >
+            <ShoppingBag />
+          </Button>
+        </div>
       </div>
     </article>
   );

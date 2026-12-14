@@ -1,13 +1,24 @@
-import { Hind_Siliguri, Inter } from 'next/font/google';
+import { Fraunces, Hind_Siliguri, Plus_Jakarta_Sans } from 'next/font/google';
 
 /**
  * Body font. To change it, import another family from next/font/google here;
  * it is exposed as the CSS variable --font-body and used by Tailwind's `font-sans`.
  */
-export const bodyFont = Inter({
+export const bodyFont = Plus_Jakarta_Sans({
   subsets: ['latin'],
   variable: '--font-body',
   display: 'swap',
+});
+
+/**
+ * Display font for headings, banner titles and prices (`font-display`).
+ * Exposed as --font-display-face.
+ */
+export const displayFont = Fraunces({
+  subsets: ['latin'],
+  variable: '--font-display-face',
+  display: 'swap',
+  axes: ['opsz'],
 });
 
 /**

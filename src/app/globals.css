@@ -1,11 +1,17 @@
 @import 'tailwindcss';
 
 /*
- * Design system bridge.
- * Colour values live in src/theme (presets.ts / tokens.ts) and arrive as
- * --sf-* custom properties on <html>. This file maps them to Tailwind names,
- * and holds the shape tokens (radius, shadow, layout). Components use only
- * these names: bg-primary, text-muted-foreground, rounded-card, shadow-card …
+ * Design system bridge — the ONE place for the look of the storefront.
+ *
+ *  Colours  : values live in src/theme (tokens.ts / presets.ts) and arrive as
+ *             --sf-* custom properties on <html>; mapped to Tailwind names below.
+ *  Shape    : radius, shadows, layout width (second @theme block).
+ *  Styles   : shared recipes as utilities at the bottom of this file
+ *             (card-surface, card-hover, text-eyebrow, bg-dots …).
+ *
+ * Components use only these names (bg-primary, text-on-brand, rounded-hero,
+ * shadow-card, card-surface …): no raw colours, so a change here or in
+ * src/theme restyles every page.
  */
 
 @custom-variant dark (&:where([data-mode='dark'], [data-mode='dark'] *));
@@ -24,6 +30,8 @@
   --color-accent: var(--sf-accent);
   --color-accent-foreground: var(--sf-accent-foreground);
   --color-brand-deep: var(--sf-brand-deep);
+  --color-on-brand: var(--sf-on-brand);
+  --color-media: var(--sf-media);
   --color-price: var(--sf-price);
   --color-success: var(--sf-success);
   --color-success-soft: var(--sf-success-soft);
@@ -32,24 +40,48 @@
   --color-ring: var(--sf-ring);
 
   --font-sans: var(--font-body), var(--font-bengali), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Headings, banner titles, big prices. Bengali text falls back to the Bengali font. */
+  --font-display: var(--font-display-face), var(--font-bengali), Georgia, 'Times New Roman', serif;
+
+  /* Coloured glows under primary / accent buttons, follow the active theme. */
+  --shadow-glow:
+    0 1px 0 rgb(255 255 255 / 0.14) inset, 0 8px 20px -8px color-mix(in oklab, var(--sf-primary) 70%, transparent);
+  --shadow-glow-accent:
+    0 1px 0 rgb(255 255 255 / 0.25) inset, 0 8px 20px -10px color-mix(in oklab, var(--sf-accent) 90%, transparent);
 }
 
 @theme {
   /* Shape tokens: change these to restyle every card, control and pill. */
-  --radius-card: 1rem;
-  --radius-control: 0.625rem;
+  --radius-hero: 1.75rem; /* banners, gallery, dialogs */
+  --radius-card: 1.25rem; /* cards, panels */
+  --radius-inner: 0.875rem; /* image well inside a card (card radius minus its padding) */
+  --radius-control: 0.75rem; /* inputs, buttons, list rows */
   --radius-pill: 9999px;
 
-  --shadow-card: 0 1px 2px rgb(16 12 24 / 0.04), 0 2px 8px rgb(16 12 24 / 0.04);
-  --shadow-card-hover: 0 6px 24px rgb(16 12 24 / 0.1), 0 2px 6px rgb(16 12 24 / 0.06);
-  --shadow-popover: 0 16px 48px rgb(16 12 24 / 0.18);
+  --shadow-card: 0 1px 2px rgb(18 22 20 / 0.04), 0 4px 16px -6px rgb(18 22 20 / 0.06);
+  --shadow-card-hover: 0 2px 4px rgb(18 22 20 / 0.04), 0 18px 40px -16px rgb(18 22 20 / 0.22);
+  --shadow-popover: 0 2px 6px rgb(18 22 20 / 0.06), 0 28px 64px -20px rgb(18 22 20 / 0.32);
+  /* Floating element over a dark banner. */
+  --shadow-lift: 0 24px 48px -24px rgb(0 0 0 / 0.6);
 
   /* Layout */
-  --container-page: 1320px;
-  --spacing-header: 4.5rem;
+  --container-page: 1360px;
+  --spacing-header: 4.75rem;
 
   --animate-fade-in: fade-in 180ms ease-out;
-  --animate-pop-in: pop-in 200ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  --animate-pop-in: pop-in 260ms cubic-bezier(0.2, 0.9, 0.3, 1.1);
+  --animate-rise: rise 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 
   @keyframes fade-in {
     from {
@@ -89,8 +121,8 @@
     background: color-mix(in oklab, var(--sf-primary) 25%, transparent);
   }
   dialog::backdrop {
-    background: rgb(10 8 16 / 0.55);
-    backdrop-filter: blur(2px);
+    background: color-mix(in oklab, var(--sf-brand-deep) 55%, transparent);
+    backdrop-filter: blur(6px);
   }
 }
 
@@ -114,6 +146,69 @@
 /* Banner / hero backgrounds, derived from the active theme. */
 @utility bg-brand-gradient {
   background-image: linear-gradient(120deg, var(--sf-brand-deep) 0%, var(--sf-primary) 100%);
+}
+
+/* Fine dot texture laid over dark brand surfaces (banners, footer). */
+@utility bg-dots {
+  background-image: radial-gradient(color-mix(in oklab, var(--sf-on-brand) 11%, transparent) 1px, transparent 1.2px);
+  background-size: 18px 18px;
+}
+
+/* ---- Shared style recipes: use these instead of repeating long class lists. ---- */
+
+/* The standard raised surface: cards, panels, toolbars. */
+@utility card-surface {
+  border-radius: var(--radius-card);
+  background-color: var(--sf-surface);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--sf-border) 70%, transparent),
+    var(--shadow-card);
+}
+
+/* Lift on hover for clickable cards (product, category, concern). */
+@utility card-hover {
+  transition:
+    box-shadow 300ms ease-out,
+    transform 300ms ease-out;
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--sf-primary) 25%, transparent),
+      var(--shadow-card-hover);
+  }
+}
+
+/* Small uppercase label above a title ("eyebrow"). */
+@utility text-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+/* Tiny uppercase caption inside pills (Branch, Help line). */
+@utility text-caption {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+/* Gold hairline (header strip, dialog top edge). */
+@utility hairline-accent {
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--sf-accent) 70%, transparent),
+    transparent
+  );
+}
+
+/* Soft tinted well behind category images and empty states. */
+@utility bg-soft-well {
+  background-image: radial-gradient(120% 100% at 30% 15%, var(--sf-primary-soft) 0%, var(--sf-surface-muted) 70%);
 }
 
 /* Product description HTML (sanitised) from the admin editor. */

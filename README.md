@@ -2,7 +2,7 @@
 
 Public e-commerce site (shop) for the RediX ERP. Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · TanStack Query · Zustand.
 
-The admin / back panel is a separate project. This app only reads the public **Store API** (`/api/store/v1/...`) described in *Ecommerce-Backend-Changes-FrontEnd-Guide* (section 3, storefront tasks S1–S9).
+The admin / back panel is a separate project. This app only reads the public **Store API** (`/api/store/v1/...`) described in _Ecommerce-Backend-Changes-FrontEnd-Guide_ (section 3, storefront tasks S1–S9).
 
 ## Run
 
@@ -17,27 +17,30 @@ npm run format       # prettier (incl. Tailwind class order)
 
 ## Configuration (one place each)
 
-| What | Where |
-|------|-------|
-| Backend base URL | `NEXT_PUBLIC_API_BASE_URL` in `.env` (override per machine in `.env.local`) |
-| Domain used to find the site | browser hostname; `NEXT_PUBLIC_DOMAIN_OVERRIDE` overrides it (`.env.development` sets `shop.princebazar.com` for `npm run dev`) |
-| Colours / themes | `src/theme/tokens.ts` (default palette) and `src/theme/presets.ts` (switchable themes, `defaultThemeId`) |
-| Radius, shadows, layout width | `@theme` block in `src/app/globals.css` |
-| Font | `src/theme/fonts.ts` |
-| Every button style | `src/components/ui/button.tsx` (`buttonVariants`) |
-| UI text / languages | `src/i18n/messages/en.ts`, languages registered in `src/i18n/config.ts` |
-| Rows per home section, page size, banner speed, currency, start-up loader design | `src/config/store.ts` (preview the loaders at `/dev/loaders` in dev) |
-| Features not built on the backend (cart) | `src/config/features.ts` |
-| Logo | `src/config/brand.ts` + `public/brand/logo.png` (the site name comes from the API) |
-| URLs | `src/config/routes.ts` |
+| What                                                                             | Where                                                                                                                           |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Backend base URL                                                                 | `NEXT_PUBLIC_API_BASE_URL` in `.env` (override per machine in `.env.local`)                                                     |
+| Domain used to find the site                                                     | browser hostname; `NEXT_PUBLIC_DOMAIN_OVERRIDE` overrides it (`.env.development` sets `shop.princebazar.com` for `npm run dev`) |
+| Colours / themes                                                                 | `src/theme/tokens.ts` (default palette) and `src/theme/presets.ts` (switchable themes, `defaultThemeId`)                        |
+| Radius, shadows, layout width                                                    | `@theme` block in `src/app/globals.css`                                                                                         |
+| Font                                                                             | `src/theme/fonts.ts`                                                                                                            |
+| Every button style                                                               | `src/components/ui/button.tsx` (`buttonVariants`)                                                                               |
+| UI text / languages                                                              | `src/i18n/messages/en.ts`, languages registered in `src/i18n/config.ts`                                                         |
+| Rows per home section, page size, banner speed, currency, start-up loader design | `src/config/store.ts` (preview the loaders at `/dev/loaders` in dev)                                                            |
+| Features not built on the backend (cart)                                         | `src/config/features.ts`                                                                                                        |
+| Logo                                                                             | `src/config/brand.ts` + `public/brand/logo.png` (the site name comes from the API)                                              |
+| URLs                                                                             | `src/config/routes.ts`                                                                                                          |
 
 `NEXT_PUBLIC_*` values are built into the bundle: restart `npm run dev` / rebuild after changing them.
 
 ### Change the look
 
-* **Colours:** every colour in the UI is a token (`bg-primary`, `text-price`, `border-border` …). Edit the values in `tokens.ts` to restyle everything, or add a preset in `presets.ts` — it appears in the header's theme switcher automatically. Each preset has a light and a dark set.
-* **Shape:** `--radius-card`, `--radius-control`, `--shadow-card` … in `globals.css`.
-* Components never contain raw colour values, so no component needs editing for a new theme.
+- **Colours:** every colour in the UI is a token (`bg-primary`, `text-price`, `border-border` …). Edit the values in `tokens.ts` to restyle everything, or add a preset in `presets.ts` — it appears in the header's theme switcher automatically. Each preset has a light and a dark set.
+- **Shape:** `--radius-hero` (banners, gallery, dialogs), `--radius-card`, `--radius-inner` (image well in a card), `--radius-control`, `--shadow-card`, `--shadow-popover`, `--shadow-lift`, `--shadow-glow` … in `globals.css`.
+- **Fonts:** body (`font-sans`) and headings (`font-display`) in `src/theme/fonts.ts`.
+- **Shared style recipes** (utilities at the bottom of `globals.css`): `card-surface` (every card / panel), `card-hover` (lift on hover), `text-eyebrow`, `text-caption`, `hairline-accent`, `bg-dots`, `bg-soft-well`. Change one there and every card, label or texture follows.
+- **Text on dark brand areas** uses `text-on-brand` / `bg-on-brand/10`, product photos sit on `bg-media`: both are tokens, not `white`.
+- Components never contain raw colour values, so no component needs editing for a new theme.
 
 ### Add a language
 
@@ -82,12 +85,12 @@ src/
 
 **Rules from the guide that the code follows**
 
-* Store envelope + HTTP status → `StoreApiError` with `code` (`src/lib/api/client.ts`). 404 codes show "not found" states; 429 blocks further calls until `Retry-After` and shows a friendly message (never retried in a loop); network / 5xx get one retry and a retry button.
-* Branch-dependent data has `branchId` in its query key: a branch change refetches and late responses for the old branch are ignored.
-* Lists are shown in API order (no client re-sorting). Stock is only "In stock" / "Out of stock". Price is the regular price; the only badge from banners is `OfferText`.
-* Cart, checkout, login and orders are not built on the backend: their buttons are visible but disabled (`features.cart = false`), and no URL is called for them. The product page still keeps the chosen size and quantity.
-* The pop-up: "Once per visit" remembers `BannerID` + `VersionNo` in sessionStorage (a higher version shows again); "Every time" shows on each page open.
-* `DetailDescription` HTML is sanitised (DOMPurify) before rendering.
+- Store envelope + HTTP status → `StoreApiError` with `code` (`src/lib/api/client.ts`). 404 codes show "not found" states; 429 blocks further calls until `Retry-After` and shows a friendly message (never retried in a loop); network / 5xx get one retry and a retry button.
+- Branch-dependent data has `branchId` in its query key: a branch change refetches and late responses for the old branch are ignored.
+- Lists are shown in API order (no client re-sorting). Stock is only "In stock" / "Out of stock". Price is the regular price; the only badge from banners is `OfferText`.
+- Cart, checkout, login and orders are not built on the backend: their buttons are visible but disabled (`features.cart = false`), and no URL is called for them. The product page still keeps the chosen size and quantity.
+- The pop-up: "Once per visit" remembers `BannerID` + `VersionNo` in sessionStorage (a higher version shows again); "Every time" shows on each page open.
+- `DetailDescription` HTML is sanitised (DOMPurify) before rendering.
 
 ## Open questions for the backend
 

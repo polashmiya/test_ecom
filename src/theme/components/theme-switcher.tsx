@@ -62,7 +62,7 @@ export function ThemeSwitcher({ buttonClassName }: { buttonClassName?: string })
         <div
           role="dialog"
           aria-label={t('theme.button')}
-          className="absolute top-full right-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] animate-pop-in rounded-card border border-border bg-surface p-4 shadow-popover"
+          className="absolute top-full right-0 z-50 mt-3 w-80 max-w-[calc(100vw-2rem)] animate-pop-in rounded-card bg-surface p-5 shadow-popover ring-1 ring-border/70"
         >
           <p className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
             {t('theme.colors')}
@@ -79,8 +79,10 @@ export function ThemeSwitcher({ buttonClassName }: { buttonClassName?: string })
                   aria-checked={selected}
                   onClick={() => setTheme(preset.id)}
                   className={cn(
-                    'flex items-center gap-2 rounded-control border p-2 text-left text-xs font-medium transition-colors',
-                    selected ? 'border-primary bg-primary-soft' : 'border-border hover:border-primary/50',
+                    'flex items-center gap-2 rounded-control border p-2.5 text-left text-xs font-semibold transition-colors',
+                    selected
+                      ? 'border-primary bg-primary-soft'
+                      : 'border-border hover:border-primary/50 hover:bg-surface-muted',
                   )}
                 >
                   <span className="flex shrink-0 -space-x-1.5" aria-hidden>

@@ -27,7 +27,7 @@ export function PopupBanner({ popup }: { popup: Popup }) {
       onClose={close}
       title={
         <span className="flex items-center gap-2.5">
-          <span className="grid size-9 shrink-0 place-items-center rounded-pill bg-accent text-accent-foreground">
+          <span className="grid size-9 shrink-0 place-items-center rounded-pill bg-accent text-accent-foreground shadow-glow-accent">
             <Megaphone className="size-4" />
           </span>
           {popup.Title}
@@ -36,7 +36,7 @@ export function PopupBanner({ popup }: { popup: Popup }) {
       description={popup.Message ? <p className="mt-2 text-[15px] text-foreground/85">{popup.Message}</p> : undefined}
       footer={
         <>
-          <Button variant="outline" onClick={close}>
+          <Button variant="outline" shape="pill" onClick={close}>
             {t('common.close')}
           </Button>
           {popup.LinkUrl && (
@@ -45,7 +45,7 @@ export function PopupBanner({ popup }: { popup: Popup }) {
               target="_blank"
               rel="noopener noreferrer"
               onClick={close}
-              className={buttonVariants()}
+              className={buttonVariants({ shape: 'pill' })}
             >
               {t('popup.open')}
               <ExternalLink />

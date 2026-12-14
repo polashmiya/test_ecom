@@ -33,12 +33,15 @@ export function Pagination({
   if (totalPages <= 1) return null;
 
   const item = (active?: boolean) =>
-    cn(buttonVariants({ variant: active ? 'primary' : 'outline', size: 'icon' }), 'tabular-nums');
+    cn(
+      buttonVariants({ variant: active ? 'primary' : 'outline', size: 'icon', shape: 'pill' }),
+      'size-11 tabular-nums',
+    );
 
   return (
     <nav
       aria-label={t('catalog.pagination')}
-      className={cn('flex flex-wrap items-center justify-center gap-1.5', className)}
+      className={cn('flex flex-wrap items-center justify-center gap-2', className)}
     >
       {page > 1 ? (
         <Link href={hrefForPage(page - 1)} className={item()} aria-label={t('catalog.previousPage')} scroll>

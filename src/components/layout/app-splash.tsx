@@ -68,24 +68,25 @@ function Bone({ className }: { className?: string }) {
 function SkeletonLoader() {
   return (
     <div className="flex h-full flex-col">
-      <div className="bg-primary">
+      <div className="border-b border-border/70 bg-surface">
         <div className="container-page flex h-header items-center gap-4">
-          <div className="flex h-12 w-44 items-center rounded-control bg-white px-2">
-            <Logo className="h-10 w-[45px]" />
+          <div className="grid size-12 place-items-center rounded-control bg-media shadow-card ring-1 ring-border/70">
+            <Logo className="h-9 w-[40px]" />
           </div>
-          <div className="hidden h-11 w-52 rounded-control bg-white/15 lg:block" />
-          <div className="hidden h-11 flex-1 rounded-control bg-white/90 md:block" />
+          <Bone className="hidden h-5 w-32 sm:block" />
+          <Bone className="hidden h-12 w-56 rounded-pill lg:block" />
+          <Bone className="mx-auto hidden h-12 max-w-2xl flex-1 rounded-pill md:block" />
         </div>
       </div>
-      <div className="border-b border-border bg-surface">
-        <div className="container-page flex h-12 items-center gap-6">
-          <Bone className="h-4 w-36" />
-          <Bone className="h-4 w-28" />
-          <Bone className="h-4 w-28" />
+      <div className="border-b border-border/70 bg-surface">
+        <div className="container-page flex h-14 items-center gap-3">
+          <Bone className="h-10 w-44 rounded-pill" />
+          <Bone className="h-9 w-24 rounded-pill" />
+          <Bone className="h-9 w-24 rounded-pill" />
         </div>
       </div>
-      <div className="container-page grid flex-1 items-start gap-6 py-6 lg:grid-cols-[15.5rem_minmax(0,1fr)]">
-        <div className="hidden flex-col gap-4 rounded-card border border-border bg-surface p-4 lg:flex">
+      <div className="container-page grid flex-1 items-start gap-8 py-8 lg:grid-cols-[16.5rem_minmax(0,1fr)]">
+        <div className="hidden flex-col gap-4 card-surface p-4 lg:flex">
           {Array.from({ length: 7 }, (_, i) => (
             <div key={i} className="flex items-center gap-3">
               <Bone className="size-9 rounded-pill" />
@@ -93,14 +94,14 @@ function SkeletonLoader() {
             </div>
           ))}
         </div>
-        <div className="flex min-w-0 flex-col gap-6">
-          <Bone className="h-56 rounded-card sm:h-64 lg:h-72" />
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
+        <div className="flex min-w-0 flex-col gap-8">
+          <Bone className="h-64 rounded-hero sm:h-72 lg:h-80" />
+          <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 xl:grid-cols-5">
             {Array.from({ length: 5 }, (_, i) => (
-              <div key={i} className="flex flex-col gap-2 rounded-card border border-border bg-surface p-3">
-                <Bone className="aspect-square w-full" />
-                <Bone className="h-4 w-4/5 self-center" />
-                <Bone className="h-4 w-1/2 self-center" />
+              <div key={i} className="flex flex-col gap-2 card-surface p-2">
+                <Bone className="aspect-square w-full rounded-inner" />
+                <Bone className="mx-1.5 h-4 w-4/5" />
+                <Bone className="mx-1.5 h-4 w-1/2" />
               </div>
             ))}
           </div>

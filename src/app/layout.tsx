@@ -5,7 +5,7 @@ import { AppSplash } from '@/components/layout/app-splash';
 import { defaultLocale } from '@/i18n/config';
 import { AppProviders } from '@/providers/app-providers';
 import { buildThemeCss } from '@/theme/build-theme-css';
-import { bengaliFont, bodyFont } from '@/theme/fonts';
+import { bengaliFont, bodyFont, displayFont } from '@/theme/fonts';
 import { defaultThemeId } from '@/theme/presets';
 import { buildThemeScript } from '@/theme/theme-script';
 import './globals.css';
@@ -29,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       lang={defaultLocale}
       data-theme={defaultThemeId}
       data-mode="light"
-      className={`${bodyFont.variable} ${bengaliFont.variable}`}
+      className={`${bodyFont.variable} ${displayFont.variable} ${bengaliFont.variable}`}
       suppressHydrationWarning
     >
       <head>

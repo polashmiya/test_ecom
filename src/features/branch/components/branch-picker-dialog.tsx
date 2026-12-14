@@ -45,10 +45,15 @@ export function BranchPickerDialog({
       description={description}
       footer={
         <>
-          <Button variant="outline" onClick={onCancel}>
+          <Button variant="outline" shape="pill" onClick={onCancel}>
             {t('common.cancel')}
           </Button>
-          <Button disabled={selectedId === null} onClick={() => selectedId !== null && onConfirm(selectedId)}>
+          <Button
+            shape="pill"
+            className="min-w-32"
+            disabled={selectedId === null}
+            onClick={() => selectedId !== null && onConfirm(selectedId)}
+          >
             {t('branch.confirm')}
           </Button>
         </>
@@ -66,25 +71,36 @@ export function BranchPickerDialog({
               onClick={() => setSelectedId(branch.BranchID)}
               onDoubleClick={() => onConfirm(branch.BranchID)}
               className={cn(
-                'flex w-full items-center gap-3 rounded-card border-[1.5px] px-4 py-3 text-left transition-colors',
-                selected ? 'border-primary bg-primary-soft' : 'border-border bg-surface hover:border-primary/60',
+                'group flex w-full items-center gap-3.5 rounded-card border p-3.5 text-left transition-[background-color,border-color,box-shadow] duration-200',
+                selected
+                  ? 'border-primary bg-primary-soft shadow-glow'
+                  : 'border-border bg-surface hover:border-primary/40 hover:bg-surface-muted/60',
               )}
             >
               <span
                 className={cn(
-                  'grid size-9 shrink-0 place-items-center rounded-pill',
+                  'grid size-11 shrink-0 place-items-center rounded-control transition-colors',
                   selected ? 'bg-primary text-primary-foreground' : 'bg-surface-muted text-muted-foreground',
                 )}
               >
-                <MapPin className="size-4" />
+                <MapPin className="size-[1.125rem]" />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">{branch.BranchName}</span>
                 {branch.BranchAddress && (
-                  <span className="block truncate text-xs text-muted-foreground">{branch.BranchAddress}</span>
+                  <span className="mt-0.5 block truncate text-xs text-muted-foreground">{branch.BranchAddress}</span>
                 )}
               </span>
-              {selected && <Check className="size-5 shrink-0 text-primary" />}
+              {/* radio indicator */}
+              <span
+                aria-hidden
+                className={cn(
+                  'grid size-6 shrink-0 place-items-center rounded-pill border-2 transition-colors',
+                  selected ? 'border-primary bg-primary text-primary-foreground' : 'border-border',
+                )}
+              >
+                {selected && <Check className="size-3.5" strokeWidth={3} />}
+              </span>
             </button>
           );
         })}

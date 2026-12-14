@@ -7,8 +7,8 @@ import { cn } from '@/lib/utils/cn';
 export function Price({ value, unit, className }: { value: number; unit?: string | null; className?: string }) {
   const { formatPrice, t } = useI18n();
   return (
-    <span className={cn('inline-flex items-baseline gap-1', className)}>
-      <span className="font-extrabold text-price tabular-nums">{formatPrice(value)}</span>
+    <span className={cn('inline-flex flex-wrap items-baseline gap-x-1.5', className)}>
+      <span className="font-bold tracking-tight text-price tabular-nums">{formatPrice(value)}</span>
       {unit && <span className="text-xs font-medium text-muted-foreground">{t('product.perUnit', { unit })}</span>}
     </span>
   );

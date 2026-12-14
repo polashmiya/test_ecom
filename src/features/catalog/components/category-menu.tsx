@@ -36,17 +36,17 @@ export function CategoryMenu({ scope }: { scope: ShopScope }) {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex h-12 items-center gap-2.5 text-[13px] font-bold tracking-wide text-foreground uppercase hover:text-primary"
+        className="flex h-10 items-center gap-2.5 rounded-pill bg-primary pr-3.5 pl-4 text-[13px] font-semibold text-primary-foreground shadow-glow transition-colors hover:bg-primary-hover"
       >
-        <LayoutGrid className="size-4 text-primary" />
+        <LayoutGrid className="size-4" />
         {t('header.shopByCategory')}
-        <ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} />
+        <ChevronDown className={cn('size-4 opacity-80 transition-transform duration-200', open && 'rotate-180')} />
       </button>
 
       {open && categories.length > 0 && (
-        <div className="absolute top-full left-0 z-50 pt-1">
-          <div className="flex w-[44rem] max-w-[92vw] animate-pop-in overflow-hidden rounded-card border border-border bg-surface shadow-popover">
-            <ul className="max-h-[70vh] w-64 shrink-0 overflow-y-auto border-r border-border bg-surface-muted/60 py-2">
+        <div className="absolute top-full left-0 z-50 pt-2.5">
+          <div className="flex w-[46rem] max-w-[92vw] animate-pop-in overflow-hidden rounded-card bg-surface shadow-popover ring-1 ring-border/70">
+            <ul className="max-h-[70vh] w-64 shrink-0 overflow-y-auto border-r border-border/70 bg-surface-muted/50 p-2">
               {categories.map((category) => (
                 <li key={category.CategoryID}>
                   <Link
@@ -54,10 +54,10 @@ export function CategoryMenu({ scope }: { scope: ShopScope }) {
                     onMouseEnter={() => setActiveId(category.CategoryID)}
                     onClick={() => setOpen(false)}
                     className={cn(
-                      'flex items-center gap-3 px-4 py-2 text-sm transition-colors',
+                      'flex items-center gap-3 rounded-control px-3 py-2 text-sm transition-colors',
                       active?.CategoryID === category.CategoryID
-                        ? 'bg-surface font-semibold text-primary'
-                        : 'hover:bg-surface',
+                        ? 'bg-surface font-semibold text-primary shadow-card'
+                        : 'hover:bg-surface/70',
                     )}
                   >
                     <CategoryAvatar name={category.CategoryName} imageUrl={category.ImageUrl} size="sm" />
@@ -68,11 +68,11 @@ export function CategoryMenu({ scope }: { scope: ShopScope }) {
               ))}
             </ul>
             {active && (
-              <div className="min-w-0 flex-1 p-5">
+              <div className="min-w-0 flex-1 p-6">
                 <Link
                   href={routes.category(buId, active.CategoryID)}
                   onClick={() => setOpen(false)}
-                  className="mb-3 inline-flex items-center gap-1 text-base font-bold hover:text-primary"
+                  className="mb-4 inline-flex items-center gap-1.5 font-display text-xl font-semibold tracking-tight hover:text-primary"
                 >
                   {active.CategoryName}
                   <ChevronRight className="size-4" />
@@ -83,10 +83,12 @@ export function CategoryMenu({ scope }: { scope: ShopScope }) {
                       <Link
                         href={routes.category(buId, active.CategoryID, sub.SubCategoryID)}
                         onClick={() => setOpen(false)}
-                        className="flex items-center justify-between gap-2 rounded-control px-3 py-2 text-sm text-foreground/85 hover:bg-primary-soft hover:text-primary"
+                        className="group flex items-center justify-between gap-2 rounded-control px-3 py-2.5 text-sm text-foreground/85 transition-colors hover:bg-primary-soft hover:text-primary"
                       >
                         <span className="truncate">{sub.SubCategoryName}</span>
-                        <span className="text-[11px] text-muted-foreground tabular-nums">{sub.ProductCount}</span>
+                        <span className="rounded-pill bg-surface-muted px-2 py-0.5 text-[11px] text-muted-foreground tabular-nums group-hover:bg-surface">
+                          {sub.ProductCount}
+                        </span>
                       </Link>
                     </li>
                   ))}

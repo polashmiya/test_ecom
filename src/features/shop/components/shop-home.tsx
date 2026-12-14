@@ -58,15 +58,15 @@ export function ShopHome() {
 function HomeSkeleton() {
   return (
     <>
-      <Skeleton className="h-56 rounded-card sm:h-64 lg:h-72" />
-      <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
+      <Skeleton className="h-64 rounded-hero sm:h-72 lg:h-80" />
+      <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 sm:gap-4 lg:grid-cols-5 xl:grid-cols-6">
         {Array.from({ length: 6 }, (_, i) => (
-          <Skeleton key={i} className="h-28 rounded-card" />
+          <Skeleton key={i} className="aspect-[4/5] rounded-card" />
         ))}
       </div>
       <div>
-        <Skeleton className="mb-4 h-7 w-56" />
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
+        <Skeleton className="mb-6 h-9 w-64" />
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 xl:grid-cols-5">
           {Array.from({ length: 5 }, (_, i) => (
             <ProductCardSkeleton key={i} />
           ))}

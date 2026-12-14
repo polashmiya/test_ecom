@@ -47,7 +47,7 @@ export function PurchasePanel({ product }: { product: ProductDetail }) {
     <div className="flex flex-col gap-5">
       {product.IsSizeRequired && (
         <fieldset>
-          <legend className="mb-2 text-sm font-semibold">{t('product.size')}</legend>
+          <legend className="mb-2.5 text-eyebrow text-muted-foreground">{t('product.size')}</legend>
           <div className="flex flex-wrap gap-2">
             {product.Sizes.map((size) => (
               <ChipButton
@@ -77,7 +77,7 @@ export function PurchasePanel({ product }: { product: ProductDetail }) {
       )}
 
       <div>
-        <p className="mb-2 text-sm font-semibold">{t('product.quantity')}</p>
+        <p className="mb-2.5 text-eyebrow text-muted-foreground">{t('product.quantity')}</p>
         <QuantityStepper
           value={selection.quantity}
           step={step}
@@ -87,9 +87,10 @@ export function PurchasePanel({ product }: { product: ProductDetail }) {
         />
       </div>
 
-      <div className="flex flex-col gap-2.5 sm:flex-row">
+      <div className="flex flex-col gap-3 sm:flex-row">
         <Button
           size="lg"
+          shape="pill"
           className="flex-1 aria-disabled:pointer-events-auto"
           disabled={disabled}
           aria-disabled={needsSize || undefined}
@@ -100,6 +101,7 @@ export function PurchasePanel({ product }: { product: ProductDetail }) {
         </Button>
         <Button
           size="lg"
+          shape="pill"
           variant="accent"
           className="flex-1 aria-disabled:pointer-events-auto"
           disabled={disabled}
@@ -111,7 +113,7 @@ export function PurchasePanel({ product }: { product: ProductDetail }) {
         </Button>
       </div>
       {!features.cart && (
-        <p className="flex items-center gap-2 text-xs text-muted-foreground">
+        <p className="-mt-1 flex items-center justify-center gap-2 rounded-pill bg-surface-muted py-2 text-xs font-medium text-muted-foreground">
           <Info className="size-3.5 shrink-0" />
           {t('product.cartComingSoon')}
         </p>

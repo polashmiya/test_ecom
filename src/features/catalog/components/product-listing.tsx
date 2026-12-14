@@ -1,6 +1,6 @@
 'use client';
 
-import { FolderX, PackageSearch, Search } from 'lucide-react';
+import { ArrowUpDown, FolderX, PackageSearch, Search } from 'lucide-react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo } from 'react';
 import { productSortOptions, type ProductSort } from '@/config/store';
@@ -125,14 +125,25 @@ export function ProductListing({ source }: { source: ListingSource }) {
           action={<ButtonLink href={routes.products(buId)}>{t('catalog.goToAllProducts')}</ButtonLink>}
         />
       ) : (
-        <section className="flex flex-col gap-4">
-          <header className="flex flex-col gap-3">
+        <section className="flex flex-col gap-5">
+          <header className="flex flex-col gap-4">
             <Breadcrumb items={breadcrumb} />
-            {title ? (
-              <h1 className="text-2xl font-extrabold tracking-tight sm:text-[1.7rem]">{title}</h1>
-            ) : (
-              <Skeleton className="h-8 w-64" />
-            )}
+            <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+              {title ? (
+                <h1 className="font-display text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl">
+                  {title}
+                </h1>
+              ) : (
+                <Skeleton className="h-10 w-72" />
+              )}
+              {result && result.TotalCount > 0 && (
+                <span className="rounded-pill bg-primary-soft px-3 py-1 text-xs font-semibold text-primary tabular-nums">
+                  {result.TotalCount === 1
+                    ? t('catalog.itemCountOne')
+                    : t('catalog.itemCount', { count: formatNumber(result.TotalCount) })}
+                </span>
+              )}
+            </div>
 
             {source.kind === 'category' && subCategories.length > 0 && (
               <div className="-mx-1 scrollbar-none flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap">
@@ -154,7 +165,7 @@ export function ProductListing({ source }: { source: ListingSource }) {
               </div>
             )}
 
-            <div className="flex flex-col gap-3 rounded-card border border-border bg-surface p-3 sm:flex-row sm:items-center">
+            <div className="flex flex-col gap-3 card-surface p-2.5 sm:flex-row sm:items-center">
               <form
                 role="search"
                 className="relative flex-1"
@@ -164,7 +175,7 @@ export function ProductListing({ source }: { source: ListingSource }) {
                   goTo({ search: value || undefined, tag: query.tag, sort: query.sort });
                 }}
               >
-                <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   key={query.search ?? ''}
                   name="search"
@@ -177,17 +188,18 @@ export function ProductListing({ source }: { source: ListingSource }) {
                       : t('catalog.searchPlaceholder')
                   }
                   aria-label={t('header.search')}
-                  className="pl-9"
+                  className="rounded-pill pl-10"
                 />
               </form>
-              <label className="flex items-center gap-2 text-sm text-muted-foreground">
-                <span className="whitespace-nowrap">{t('catalog.sortLabel')}</span>
+              <label className="flex items-center gap-2.5 text-sm text-muted-foreground sm:pr-1">
+                <ArrowUpDown className="size-4 shrink-0" aria-hidden />
+                <span className="font-medium whitespace-nowrap">{t('catalog.sortLabel')}</span>
                 <Select
                   value={query.sort}
                   onChange={(event) =>
                     goTo({ search: query.search, tag: query.tag, sort: event.target.value as ProductSort })
                   }
-                  className="w-auto min-w-44"
+                  className="w-auto min-w-48 flex-1 rounded-pill text-foreground sm:flex-none"
                 >
                   {productSortOptions.map((option) => (
                     <option key={option} value={option}>
@@ -222,7 +234,7 @@ export function ProductListing({ source }: { source: ListingSource }) {
             />
           ) : result ? (
             <>
-              <p className="text-sm text-muted-foreground" aria-live="polite">
+              <p className="-mt-1 text-[13px] font-medium text-muted-foreground" aria-live="polite">
                 {t('catalog.showing', {
                   from: formatNumber((result.Page - 1) * result.PageSize + 1),
                   to: formatNumber((result.Page - 1) * result.PageSize + result.Items.length),
@@ -235,7 +247,7 @@ export function ProductListing({ source }: { source: ListingSource }) {
                 ))}
               </ProductGrid>
               <Pagination
-                className="mt-4"
+                className="mt-6"
                 page={result.Page}
                 totalPages={result.TotalPages}
                 hrefForPage={(page) => listingHref(buId, source, { ...query, page })}

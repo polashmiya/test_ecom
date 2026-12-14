@@ -1,56 +1,57 @@
-import type { ReactNode } from 'react';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
+import type { ComponentProps, ReactNode } from 'react';
 import { cn } from '@/lib/utils/cn';
 
 /**
- * Section title: icon badge + title + short gradient underline, centered on
- * wider screens, with an optional action (e.g. "See all") on the right.
+ * Editorial section title: icon tile + display-font title, a hairline that
+ * runs to the optional action on the right (e.g. "See all").
  */
 export function SectionHeading({
   title,
   icon,
   action,
   className,
-  align = 'center',
   as: Tag = 'h2',
 }: {
   title: ReactNode;
   icon?: ReactNode;
   action?: ReactNode;
   className?: string;
-  align?: 'center' | 'start';
   as?: 'h1' | 'h2' | 'h3';
 }) {
-  const heading = (
-    <div className={cn('flex min-w-0 flex-col', align === 'center' ? 'sm:items-center' : 'items-start')}>
-      <div className="flex min-w-0 items-center gap-2.5">
+  return (
+    <div className={cn('mb-5 flex items-center gap-4 sm:mb-6', className)}>
+      <div className="flex min-w-0 items-center gap-3">
         {icon && (
-          <span className="grid size-9 shrink-0 place-items-center rounded-pill bg-primary-soft text-primary [&_svg]:size-[1.125rem]">
+          <span className="grid size-10 shrink-0 place-items-center rounded-control bg-primary-soft text-primary ring-1 ring-primary/10 [&_svg]:size-[1.125rem]">
             {icon}
           </span>
         )}
-        <Tag className="truncate text-lg font-extrabold tracking-tight text-foreground sm:text-[1.375rem]">{title}</Tag>
+        <Tag className="truncate font-display text-xl leading-tight font-semibold tracking-tight text-foreground sm:text-[1.65rem]">
+          {title}
+        </Tag>
       </div>
-      <span
-        aria-hidden
-        className="mt-2 h-1 w-14 rounded-pill bg-[linear-gradient(90deg,var(--sf-primary),var(--sf-accent))]"
-      />
+      <span aria-hidden className="hidden h-px min-w-6 flex-1 bg-border sm:block" />
+      {action && <div className="ml-auto shrink-0 sm:ml-0">{action}</div>}
     </div>
   );
+}
 
-  if (align === 'start') {
-    return (
-      <div className={cn('mb-5 flex items-end justify-between gap-3', className)}>
-        {heading}
-        {action}
-      </div>
-    );
-  }
-
+/** "See all" style link used as a SectionHeading action. */
+export function SectionLink({ children, className, ...props }: ComponentProps<typeof Link>) {
   return (
-    <div className={cn('mb-5 flex items-end justify-between gap-3 sm:grid sm:grid-cols-[1fr_auto_1fr]', className)}>
-      <span className="hidden sm:block" />
-      {heading}
-      <div className="flex justify-end">{action}</div>
-    </div>
+    <Link
+      className={cn(
+        'group inline-flex items-center gap-2 text-[13px] font-semibold text-primary transition-colors',
+        className,
+      )}
+      {...props}
+    >
+      {children}
+      <span className="grid size-8 place-items-center rounded-pill bg-primary-soft transition-[background-color,color,transform] duration-200 group-hover:translate-x-0.5 group-hover:bg-primary group-hover:text-primary-foreground">
+        <ArrowRight className="size-3.5" />
+      </span>
+    </Link>
   );
 }

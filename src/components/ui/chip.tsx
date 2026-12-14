@@ -3,12 +3,12 @@ import type { ComponentProps } from 'react';
 import { cn } from '@/lib/utils/cn';
 
 const chipClass =
-  'inline-flex h-9 items-center gap-1.5 rounded-pill border px-4 text-[13px] font-medium whitespace-nowrap transition-colors';
+  'inline-flex h-9 items-center gap-1.5 rounded-pill border px-4 text-[13px] font-semibold whitespace-nowrap transition-[background-color,border-color,color,box-shadow] duration-200';
 
 function chipState(active?: boolean) {
   return active
-    ? 'border-primary bg-primary text-primary-foreground'
-    : 'border-border bg-surface text-foreground hover:border-primary hover:text-primary';
+    ? 'border-primary bg-primary text-primary-foreground shadow-glow'
+    : 'border-border bg-surface text-foreground/80 hover:border-primary/40 hover:bg-primary-soft hover:text-primary';
 }
 
 /** Filter chip that navigates (sub-category chips, tags). */

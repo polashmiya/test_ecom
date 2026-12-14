@@ -48,28 +48,31 @@ export function Dialog({ open, onClose, title, description, children, footer, cl
         if (event.target === event.currentTarget) onClose?.();
       }}
       className={cn(
-        'm-auto w-[min(30rem,calc(100%-2rem))] max-w-none overflow-visible bg-transparent p-0 text-foreground open:animate-pop-in',
+        'm-auto w-[min(32rem,calc(100%-2rem))] max-w-none overflow-visible bg-transparent p-0 text-foreground open:animate-pop-in',
         className,
       )}
     >
-      <div className="relative max-h-[85dvh] overflow-y-auto rounded-card border border-border bg-surface p-5 shadow-popover sm:p-6">
+      <div className="relative max-h-[85dvh] overflow-y-auto rounded-hero bg-surface p-6 shadow-popover ring-1 ring-border/70 sm:p-8">
+        {/* thin brand line along the top edge */}
+        <span aria-hidden className="absolute inset-x-10 top-0 h-px hairline-accent" />
         {onClose && (
           <Button
             variant="ghost"
             size="icon-sm"
-            className="absolute top-3 right-3"
+            shape="pill"
+            className="absolute top-4 right-4 bg-surface-muted text-muted-foreground hover:text-foreground"
             onClick={onClose}
             aria-label={t('common.close')}
           >
             <X />
           </Button>
         )}
-        <h2 id={titleId} className="pr-8 text-lg font-bold">
+        <h2 id={titleId} className="pr-10 font-display text-[1.4rem] leading-tight font-semibold tracking-tight">
           {title}
         </h2>
-        {description && <div className="mt-1 text-sm text-muted-foreground">{description}</div>}
-        {children && <div className="mt-4">{children}</div>}
-        {footer && <div className="mt-5 flex flex-wrap justify-end gap-2">{footer}</div>}
+        {description && <div className="mt-2 text-sm leading-relaxed text-muted-foreground">{description}</div>}
+        {children && <div className="mt-6">{children}</div>}
+        {footer && <div className="mt-7 flex flex-wrap justify-end gap-2.5">{footer}</div>}
       </div>
     </dialog>
   );

@@ -17,7 +17,7 @@ export function BrandLogo({ className }: { className?: string }) {
         alt=""
         className="h-11 w-auto shrink-0 drop-shadow-sm transition-transform duration-300 group-hover:scale-105 lg:h-12"
       />
-      <span className="hidden truncate text-base leading-tight font-extrabold tracking-tight sm:block lg:text-lg">
+      <span className="hidden truncate font-display text-base leading-tight font-semibold tracking-tight sm:block lg:text-lg">
         {site.AccountName}
       </span>
     </Link>

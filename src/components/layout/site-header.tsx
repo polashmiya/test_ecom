@@ -16,8 +16,8 @@ import { ThemeSwitcher } from '@/theme/components/theme-switcher';
 /**
  * Header in three bands:
  *  1. top strip (inside a shop): contact details and branches of the business unit;
- *  2. brand band (sticky): logo tile, branch pill, product search, theme;
- *  3. nav bar: "Shop by category", the concerns, help line.
+ *  2. brand band (sticky, frosted glass): logo, branch pill, product search, theme;
+ *  3. nav bar: "Shop by category", the concerns as pill tabs, help line.
  */
 export function SiteHeader() {
   const { businessUnit } = useActiveShop();
@@ -35,12 +35,12 @@ function TopStrip() {
   const { businessUnit } = useActiveShop();
   if (!businessUnit) return null;
   return (
-    <div className="bg-brand-deep text-white/80">
-      <div className="container-page flex h-8 items-center gap-5 text-xs">
+    <div className="relative bg-brand-deep text-on-brand/75">
+      <div className="container-page flex h-9 items-center gap-6 text-xs">
         {businessUnit.MobileNumber && (
           <a
             href={`tel:${businessUnit.MobileNumber}`}
-            className="inline-flex shrink-0 items-center gap-1.5 hover:text-white"
+            className="inline-flex shrink-0 items-center gap-1.5 transition-colors hover:text-on-brand"
           >
             <Phone className="size-3.5 text-accent" />
             {businessUnit.MobileNumber}
@@ -49,7 +49,7 @@ function TopStrip() {
         {businessUnit.Email && (
           <a
             href={`mailto:${businessUnit.Email}`}
-            className="hidden shrink-0 items-center gap-1.5 hover:text-white sm:inline-flex"
+            className="hidden shrink-0 items-center gap-1.5 transition-colors hover:text-on-brand sm:inline-flex"
           >
             <Mail className="size-3.5 text-accent" />
             {businessUnit.Email}
@@ -58,11 +58,13 @@ function TopStrip() {
         {businessUnit.Branches.length > 0 && (
           <p className="ml-auto hidden min-w-0 items-center gap-1.5 truncate md:flex">
             <MapPin className="size-3.5 shrink-0 text-accent" />
-            <span className="font-semibold text-white">{t('site.branches')}:</span>
-            <span className="truncate">{businessUnit.Branches.map((b) => b.BranchName).join(' · ')}</span>
+            <span className="font-semibold tracking-wide text-on-brand">{t('site.branches')}</span>
+            <span className="truncate">{businessUnit.Branches.map((b) => b.BranchName).join('  ·  ')}</span>
           </p>
         )}
       </div>
+      {/* gold hairline under the strip */}
+      <span aria-hidden className="absolute inset-x-0 bottom-0 h-px hairline-accent" />
     </div>
   );
 }
@@ -74,15 +76,14 @@ function BrandBand() {
   const openBranchDialog = useBranchDialog((state) => state.open);
 
   return (
-    <header className="sticky top-0 z-40 bg-primary text-primary-foreground shadow-[0_6px_20px_-12px_rgb(0_0_0/0.45)]">
-      <div className="container-page flex h-header items-center gap-3 lg:gap-4">
-        <Link
-          href={routes.home()}
-          className="flex h-12 shrink-0 items-center gap-2 rounded-control bg-white px-2 shadow-sm transition-transform hover:scale-[1.02] sm:pr-3.5"
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={brandConfig.logoSrc} alt="" className="h-10 w-auto" />
-          <span className="hidden max-w-40 text-sm leading-[1.15] font-extrabold tracking-tight text-neutral-900 sm:block">
+    <header className="sticky top-0 z-40 border-b border-border/70 bg-surface/80 backdrop-blur-xl backdrop-saturate-150">
+      <div className="container-page flex h-header items-center gap-3 lg:gap-5">
+        <Link href={routes.home()} className="group flex shrink-0 items-center gap-3">
+          <span className="grid size-12 place-items-center rounded-control bg-media shadow-card ring-1 ring-border/70 transition-transform duration-300 group-hover:-rotate-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={brandConfig.logoSrc} alt="" className="h-9 w-auto" />
+          </span>
+          <span className="hidden max-w-44 font-display text-lg leading-[1.1] font-semibold tracking-tight sm:block">
             {site.AccountName}
           </span>
         </Link>
@@ -93,61 +94,64 @@ function BrandBand() {
             onClick={() =>
               openBranchDialog(businessUnit.BusinessUnitID, window.location.pathname + window.location.search)
             }
-            className="flex h-11 min-w-0 items-center gap-2 rounded-control border border-white/25 bg-white/10 px-3 text-left transition-colors hover:bg-white/20 lg:w-52"
+            className="group flex h-12 min-w-0 items-center gap-2.5 rounded-pill border border-border bg-surface py-1 pr-3 pl-1 text-left transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-card lg:w-56"
             aria-label={`${t('branch.label')}: ${branch.BranchName}. ${t('branch.change')}`}
           >
-            <MapPin className="size-4 shrink-0" />
+            <span className="grid size-10 shrink-0 place-items-center rounded-pill bg-primary-soft text-primary">
+              <MapPin className="size-4" />
+            </span>
             <span className="flex min-w-0 flex-1 flex-col leading-tight">
-              <span className="text-[10px] tracking-wide text-white/70 uppercase">{t('branch.label')}</span>
+              <span className="text-caption text-muted-foreground">{t('branch.label')}</span>
               <span className="truncate text-sm font-semibold">{branch.BranchName}</span>
             </span>
-            <ChevronDown className="size-4 shrink-0 opacity-80" />
+            <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-y-0.5" />
           </button>
         )}
 
         {businessUnit ? (
           <form
             role="search"
-            className="hidden min-w-0 flex-1 md:flex"
+            className="relative mx-auto hidden max-w-2xl min-w-0 flex-1 md:flex"
             onSubmit={(event) => {
               event.preventDefault();
               const search = String(new FormData(event.currentTarget).get('q') ?? '').trim();
               router.push(routes.products(businessUnit.BusinessUnitID, search ? { search } : undefined));
             }}
           >
+            <Search className="pointer-events-none absolute top-1/2 left-4 size-[1.1rem] -translate-y-1/2 text-muted-foreground" />
             <input
               name="q"
               type="search"
               maxLength={100}
               placeholder={t('catalog.searchPlaceholder')}
               aria-label={t('header.search')}
-              className="h-11 min-w-0 flex-1 rounded-l-control border-0 bg-white px-4 text-sm text-neutral-900 placeholder:text-neutral-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="h-12 min-w-0 flex-1 rounded-pill border border-border bg-surface-muted/70 pr-28 pl-11 text-sm text-foreground transition-[background-color,border-color,box-shadow] placeholder:text-muted-foreground/80 hover:border-foreground/20 focus:border-primary focus:bg-surface focus:ring-4 focus:ring-primary/12 focus:outline-none"
             />
             <button
               type="submit"
-              aria-label={t('header.search')}
-              className="grid h-11 w-12 place-items-center rounded-r-control bg-accent text-accent-foreground transition hover:brightness-105"
+              className="absolute top-1.5 right-1.5 bottom-1.5 rounded-pill bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-glow transition-colors hover:bg-primary-hover"
             >
-              <Search className="size-5" />
+              {t('header.search')}
             </button>
           </form>
         ) : (
           <div className="flex-1" />
         )}
 
-        <div className="ml-auto flex items-center gap-1 md:ml-0">
+        <div className="ml-auto flex items-center gap-1.5 md:ml-0">
           {businessUnit && (
             <ButtonLink
               href={routes.products(businessUnit.BusinessUnitID)}
               variant="ghost"
               size="icon"
+              shape="pill"
               aria-label={t('header.search')}
-              className="text-white hover:bg-white/15 md:hidden"
+              className="md:hidden"
             >
               <Search />
             </ButtonLink>
           )}
-          <ThemeSwitcher buttonClassName="text-white hover:bg-white/15" />
+          <ThemeSwitcher buttonClassName="rounded-pill border border-border bg-surface hover:border-primary/40" />
         </div>
       </div>
     </header>
@@ -162,16 +166,17 @@ function NavBar() {
 
   const tabClass = (active: boolean) =>
     cn(
-      'relative inline-flex h-12 shrink-0 items-center text-[13px] font-semibold tracking-wide whitespace-nowrap uppercase transition-colors',
-      'after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-pill after:transition-colors',
-      active ? 'text-primary after:bg-primary' : 'text-foreground/80 after:bg-transparent hover:text-primary',
+      'inline-flex h-9 shrink-0 items-center gap-2 rounded-pill px-4 text-[13px] font-semibold whitespace-nowrap transition-colors',
+      active
+        ? 'bg-foreground text-background shadow-sm'
+        : 'text-foreground/70 hover:bg-surface-muted hover:text-foreground',
     );
 
   return (
-    <nav aria-label={t('site.ourConcerns')} className="border-b border-border bg-surface">
-      <div className="container-page flex items-center gap-6">
+    <nav aria-label={t('site.ourConcerns')} className="border-b border-border/70 bg-surface">
+      <div className="container-page flex h-14 items-center gap-4">
         {businessUnit && branch && (
-          <div className="hidden shrink-0 border-r border-border pr-6 lg:block">
+          <div className="hidden shrink-0 lg:block">
             <CategoryMenu
               scope={{
                 accountId: site.AccountID,
@@ -181,8 +186,9 @@ function NavBar() {
             />
           </div>
         )}
+        {businessUnit && branch && <span aria-hidden className="hidden h-6 w-px bg-border lg:block" />}
 
-        <div className="scrollbar-none flex min-w-0 flex-1 items-center gap-6 overflow-x-auto">
+        <div className="-mx-1 scrollbar-none flex min-w-0 flex-1 items-center gap-1 overflow-x-auto px-1">
           <Link href={routes.home()} className={tabClass(!businessUnit)} aria-label={t('header.home')}>
             <Home className="size-4" />
           </Link>
@@ -207,10 +213,15 @@ function NavBar() {
         {businessUnit?.MobileNumber && (
           <a
             href={`tel:${businessUnit.MobileNumber}`}
-            className="hidden shrink-0 items-center gap-2 text-[13px] font-medium text-foreground/80 hover:text-primary xl:inline-flex"
+            className="group hidden shrink-0 items-center gap-2.5 text-[13px] xl:inline-flex"
           >
-            <Headset className="size-4 text-primary" />
-            {t('header.helpLine')}: <span className="font-semibold">{businessUnit.MobileNumber}</span>
+            <span className="grid size-9 place-items-center rounded-pill bg-primary-soft text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+              <Headset className="size-4" />
+            </span>
+            <span className="flex flex-col leading-tight">
+              <span className="text-caption text-muted-foreground">{t('header.helpLine')}</span>
+              <span className="font-semibold">{businessUnit.MobileNumber}</span>
+            </span>
           </a>
         )}
       </div>
