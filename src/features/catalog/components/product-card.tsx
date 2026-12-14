@@ -10,7 +10,6 @@ import { ApiImage } from '@/components/ui/api-image';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Price } from '@/components/ui/price';
-import { StockStatus } from '@/components/ui/stock-status';
 import { useShop } from '@/features/shop/shop-context';
 import type { ProductSummary } from '../types';
 
@@ -53,11 +52,6 @@ export function ProductCard({ product, className }: { product: ProductSummary; c
             )}
           </span>
         )}
-        {!product.IsInStock && (
-          <span className="absolute inset-x-2 bottom-2 rounded-pill bg-foreground/80 py-1 text-center text-[11px] font-semibold text-background backdrop-blur">
-            {t('product.outOfStock')}
-          </span>
-        )}
       </Link>
 
       <div className="flex flex-1 flex-col gap-2 px-1.5 pt-3 pb-1.5">
@@ -66,22 +60,27 @@ export function ProductCard({ product, className }: { product: ProductSummary; c
             {product.ItemName}
           </Link>
         </h3>
-        <div className="mt-auto flex items-end justify-between gap-2">
-          <div className="flex min-w-0 flex-col gap-1">
-            <Price value={product.Price} unit={product.UomName} className="[&>span:first-child]:text-[1.05rem]" />
-            {product.IsInStock && <StockStatus inStock className="text-[11px]" />}
-          </div>
+        <Price value={product.Price} unit={product.UomName} className="mt-auto [&>span:first-child]:text-[1.05rem]" />
+        {product.IsInStock ? (
           <Button
-            size="icon"
+            size="sm"
             shape="pill"
-            className="relative z-10 shrink-0"
-            disabled={!features.cart || !product.IsInStock}
+            variant="soft"
+            block
+            className="relative z-10 mt-1"
+            disabled={!features.cart}
             aria-label={`${t('product.addToCart')}: ${product.ItemName}`}
-            title={features.cart ? t('product.addToCart') : t('product.cartComingSoon')}
+            title={features.cart ? undefined : t('product.cartComingSoon')}
           >
             <ShoppingBag />
+            <span className="truncate">{t('product.addToCart')}</span>
           </Button>
-        </div>
+        ) : (
+          // out of stock: a calm grey label in the button's place, not a faded button
+          <span className="mt-1 inline-flex h-9 w-full items-center justify-center rounded-pill bg-surface-muted text-[13px] font-semibold text-muted-foreground">
+            {t('product.outOfStock')}
+          </span>
+        )}
       </div>
     </article>
   );

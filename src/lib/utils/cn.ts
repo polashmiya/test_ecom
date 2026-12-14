@@ -9,8 +9,8 @@ import { extendTailwindMerge } from 'tailwind-merge';
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
-      radius: ['card', 'control', 'pill'],
-      shadow: ['card', 'card-hover', 'popover'],
+      radius: ['hero', 'card', 'inner', 'control', 'pill'],
+      shadow: ['card', 'card-hover', 'popover', 'lift', 'glow', 'glow-accent'],
       color: [
         'background',
         'surface',
@@ -25,6 +25,8 @@ const twMerge = extendTailwindMerge({
         'accent',
         'accent-foreground',
         'brand-deep',
+        'on-brand',
+        'media',
         'price',
         'success',
         'success-soft',

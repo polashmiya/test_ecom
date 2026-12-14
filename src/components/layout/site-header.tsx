@@ -2,12 +2,12 @@
 
 import Link from 'next/link';
 import { ChevronDown, Headset, Home, Mail, MapPin, Phone, Search } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { brandConfig } from '@/config/brand';
 import { routes } from '@/config/routes';
+import { LanguageSwitcher } from '@/i18n/components/language-switcher';
 import { useT } from '@/i18n/i18n-provider';
 import { cn } from '@/lib/utils/cn';
-import { ButtonLink } from '@/components/ui/button';
 import { useBranchDialog } from '@/features/branch/branch-dialog-store';
 import { CategoryMenu } from '@/features/catalog/components/category-menu';
 import { useActiveShop } from '@/features/shop/use-active-shop';
@@ -16,7 +16,8 @@ import { ThemeSwitcher } from '@/theme/components/theme-switcher';
 /**
  * Header in three bands:
  *  1. top strip (inside a shop): contact details and branches of the business unit;
- *  2. brand band (sticky, frosted glass): logo, branch pill, product search, theme;
+ *  2. brand band (sticky, frosted glass): logo, branch pill, product search, language, theme
+ *     (on phones the search gets its own full-width row);
  *  3. nav bar: "Shop by category", the concerns as pill tabs, help line.
  */
 export function SiteHeader() {
@@ -71,7 +72,6 @@ function TopStrip() {
 
 function BrandBand() {
   const t = useT();
-  const router = useRouter();
   const { site, businessUnit, branch } = useActiveShop();
   const openBranchDialog = useBranchDialog((state) => state.open);
 
@@ -109,52 +109,87 @@ function BrandBand() {
         )}
 
         {businessUnit ? (
-          <form
-            role="search"
-            className="relative mx-auto hidden max-w-2xl min-w-0 flex-1 md:flex"
-            onSubmit={(event) => {
-              event.preventDefault();
-              const search = String(new FormData(event.currentTarget).get('q') ?? '').trim();
-              router.push(routes.products(businessUnit.BusinessUnitID, search ? { search } : undefined));
-            }}
-          >
-            <Search className="pointer-events-none absolute top-1/2 left-4 size-[1.1rem] -translate-y-1/2 text-muted-foreground" />
-            <input
-              name="q"
-              type="search"
-              maxLength={100}
-              placeholder={t('catalog.searchPlaceholder')}
-              aria-label={t('header.search')}
-              className="h-12 min-w-0 flex-1 rounded-pill border border-border bg-surface-muted/70 pr-28 pl-11 text-sm text-foreground transition-[background-color,border-color,box-shadow] placeholder:text-muted-foreground/80 hover:border-foreground/20 focus:border-primary focus:bg-surface focus:ring-4 focus:ring-primary/12 focus:outline-none"
-            />
-            <button
-              type="submit"
-              className="absolute top-1.5 right-1.5 bottom-1.5 rounded-pill bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-glow transition-colors hover:bg-primary-hover"
-            >
-              {t('header.search')}
-            </button>
-          </form>
+          <HeaderSearch
+            businessUnitId={businessUnit.BusinessUnitID}
+            className="mx-auto hidden max-w-2xl flex-1 md:flex"
+          />
         ) : (
           <div className="flex-1" />
         )}
 
-        <div className="ml-auto flex items-center gap-1.5 md:ml-0">
-          {businessUnit && (
-            <ButtonLink
-              href={routes.products(businessUnit.BusinessUnitID)}
-              variant="ghost"
-              size="icon"
-              shape="pill"
-              aria-label={t('header.search')}
-              className="md:hidden"
-            >
-              <Search />
-            </ButtonLink>
-          )}
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 md:ml-0">
+          <LanguageSwitcher className="max-sm:w-10 max-sm:justify-center max-sm:px-0 max-sm:[&>span]:sr-only" />
           <ThemeSwitcher buttonClassName="rounded-pill border border-border bg-surface hover:border-primary/40" />
         </div>
       </div>
+
+      {/* phones: search always in view, under the logo row */}
+      {businessUnit && (
+        <div className="container-page pb-3 md:hidden">
+          <HeaderSearch id={mobileSearchInputId} businessUnitId={businessUnit.BusinessUnitID} compact />
+        </div>
+      )}
     </header>
+  );
+}
+
+/** Id of the phone search box: the bottom tab bar's "Search" focuses it. */
+export const mobileSearchInputId = 'mobile-search';
+
+/** Product search of the header. Submitting opens the item list with ?search=. */
+function HeaderSearch({
+  businessUnitId,
+  id,
+  compact,
+  className,
+}: {
+  businessUnitId: number;
+  id?: string;
+  compact?: boolean;
+  className?: string;
+}) {
+  const t = useT();
+  const router = useRouter();
+  // show the current search on the results page
+  const current = useSearchParams().get('search') ?? '';
+
+  return (
+    <form
+      role="search"
+      className={cn('relative flex min-w-0', className)}
+      onSubmit={(event) => {
+        event.preventDefault();
+        const search = String(new FormData(event.currentTarget).get('q') ?? '').trim();
+        (document.activeElement as HTMLElement | null)?.blur();
+        router.push(routes.products(businessUnitId, search ? { search } : undefined));
+      }}
+    >
+      <Search className="pointer-events-none absolute top-1/2 left-4 size-[1.1rem] -translate-y-1/2 text-muted-foreground" />
+      <input
+        key={current}
+        id={id}
+        name="q"
+        type="search"
+        enterKeyHint="search"
+        maxLength={100}
+        defaultValue={current}
+        placeholder={t('catalog.searchPlaceholder')}
+        aria-label={t('header.search')}
+        className={cn(
+          'min-w-0 flex-1 rounded-pill border border-border bg-surface-muted/70 pl-11 text-sm text-foreground transition-[background-color,border-color,box-shadow] placeholder:text-muted-foreground/80 hover:border-foreground/20 focus:border-primary focus:bg-surface focus:ring-4 focus:ring-primary/12 focus:outline-none',
+          compact ? 'h-11 pr-24' : 'h-12 pr-28',
+        )}
+      />
+      <button
+        type="submit"
+        className={cn(
+          'absolute top-1.5 right-1.5 bottom-1.5 rounded-pill bg-primary text-sm font-semibold text-primary-foreground shadow-glow transition-colors hover:bg-primary-hover',
+          compact ? 'px-4' : 'px-5',
+        )}
+      >
+        {t('header.search')}
+      </button>
+    </form>
   );
 }
 

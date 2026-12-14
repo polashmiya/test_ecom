@@ -42,11 +42,14 @@ npm run format       # prettier (incl. Tailwind class order)
 - **Text on dark brand areas** uses `text-on-brand` / `bg-on-brand/10`, product photos sit on `bg-media`: both are tokens, not `white`.
 - Components never contain raw colour values, so no component needs editing for a new theme.
 
-### Add a language
+### Languages
 
-1. Copy `src/i18n/messages/en.ts` to e.g. `bn.ts` and translate the values (TypeScript reports missing keys).
-2. Add it to `dictionaries` and `numberLocales` in `src/i18n/config.ts`.
-3. Pass the locale to `<I18nProvider locale=…>` (a switcher can be added then). The Bengali font fallback is already loaded.
+English and বাংলা ship today (`src/i18n/messages/en.ts`, `bn.ts`). The header button switches language; the choice is saved in localStorage (`sf.locale`). Bangla numbers and prices use Bangla digits (`bn-BD`). Product, category and banner text come from the API and are shown as entered.
+
+To add another language:
+
+1. Copy `src/i18n/messages/en.ts` to e.g. `hi.ts` and translate the values (TypeScript reports missing keys).
+2. Add it to `dictionaries`, `numberLocales` and `localeNames` in `src/i18n/config.ts`. The header switcher picks it up.
 
 ## Architecture
 

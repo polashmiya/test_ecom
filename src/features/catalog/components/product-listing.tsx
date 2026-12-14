@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { ArrowUpDown, FolderX, PackageSearch, Search } from 'lucide-react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo } from 'react';
@@ -9,9 +10,9 @@ import { useI18n } from '@/i18n/i18n-provider';
 import { hasErrorCode } from '@/lib/api/errors';
 import { useDocumentMeta } from '@/lib/hooks/use-document-meta';
 import { cn } from '@/lib/utils/cn';
+import { ApiImage } from '@/components/ui/api-image';
 import { Breadcrumb, type BreadcrumbItem } from '@/components/ui/breadcrumb';
 import { ButtonLink } from '@/components/ui/button';
-import { ChipLink } from '@/components/ui/chip';
 import { Input, Select } from '@/components/ui/input';
 import { Pagination } from '@/components/ui/pagination';
 import { QueryError } from '@/components/ui/query-error';
@@ -51,18 +52,20 @@ export function ProductListing({ source }: { source: ListingSource }) {
     remember(buId, queryString ? `${pathname}?${queryString}` : pathname);
   }, [buId, pathname, queryString, remember]);
 
-  // Names for breadcrumb, title and chips: the 3.3 category tree first, then the list response.
+  // Names and pictures for breadcrumb, title and tiles: the 3.3 category tree first, then the list response.
   const category =
     source.kind === 'category'
       ? categoriesQuery.data?.Categories.find((c) => c.CategoryID === source.categoryId)
       : undefined;
   const subCategories = category?.SubCategories ?? result?.SubCategories ?? [];
   const categoryName = category?.CategoryName ?? result?.CategoryName ?? null;
+  const activeSub =
+    source.kind === 'category' && source.subCategoryId
+      ? subCategories.find((s) => s.SubCategoryID === source.subCategoryId)
+      : undefined;
   const subCategoryName =
     source.kind === 'category' && source.subCategoryId
-      ? (subCategories.find((s) => s.SubCategoryID === source.subCategoryId)?.SubCategoryName ??
-        result?.SubCategoryName ??
-        null)
+      ? (activeSub?.SubCategoryName ?? result?.SubCategoryName ?? null)
       : null;
 
   const baseTitle =
@@ -126,18 +129,32 @@ export function ProductListing({ source }: { source: ListingSource }) {
         />
       ) : (
         <section className="flex flex-col gap-5">
-          <header className="flex flex-col gap-4">
+          <header className="flex flex-col gap-5">
             <Breadcrumb items={breadcrumb} />
-            <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-              {title ? (
-                <h1 className="font-display text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl">
-                  {title}
-                </h1>
-              ) : (
-                <Skeleton className="h-10 w-72" />
+
+            {/* title, with the category's (or sub-category's) picture */}
+            <div className="flex items-center gap-4 sm:gap-5">
+              {source.kind === 'category' && (
+                <ApiImage
+                  path={activeSub?.ImageUrl ?? category?.ImageUrl}
+                  alt=""
+                  className="size-16 shrink-0 rounded-card bg-soft-well ring-1 ring-border/60 sm:size-20"
+                />
               )}
+              <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                {source.kind === 'category' && subCategoryName && categoryName && (
+                  <p className="text-eyebrow text-accent">{categoryName}</p>
+                )}
+                {title ? (
+                  <h1 className="font-display text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl">
+                    {title}
+                  </h1>
+                ) : (
+                  <Skeleton className="h-10 w-72 max-w-full" />
+                )}
+              </div>
               {result && result.TotalCount > 0 && (
-                <span className="rounded-pill bg-primary-soft px-3 py-1 text-xs font-semibold text-primary tabular-nums">
+                <span className="hidden shrink-0 rounded-pill bg-primary-soft px-3 py-1 text-xs font-semibold text-primary tabular-nums sm:inline">
                   {result.TotalCount === 1
                     ? t('catalog.itemCountOne')
                     : t('catalog.itemCount', { count: formatNumber(result.TotalCount) })}
@@ -145,61 +162,99 @@ export function ProductListing({ source }: { source: ListingSource }) {
               )}
             </div>
 
+            {/* sub-category picture tiles ("All …" first) */}
             {source.kind === 'category' && subCategories.length > 0 && (
-              <div className="-mx-1 scrollbar-none flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap">
-                <ChipLink
+              <ul className="-mx-1 scrollbar-none flex gap-3 overflow-x-auto px-1 pt-1 pb-2">
+                <SubCategoryTile
                   href={routes.category(buId, source.categoryId, null, { sort: query.sort })}
+                  label={t('catalog.allOf', { name: categoryName ?? '' })}
+                  imageUrl={category?.ImageUrl ?? null}
+                  count={category ? category.ProductCount : null}
                   active={!source.subCategoryId}
-                >
-                  {t('catalog.allOf', { name: categoryName ?? '' })}
-                </ChipLink>
+                />
                 {subCategories.map((sub) => (
-                  <ChipLink
+                  <SubCategoryTile
                     key={sub.SubCategoryID}
                     href={routes.category(buId, source.categoryId, sub.SubCategoryID, { sort: query.sort })}
+                    label={sub.SubCategoryName}
+                    imageUrl={sub.ImageUrl}
+                    count={sub.ProductCount}
                     active={source.subCategoryId === sub.SubCategoryID}
-                  >
-                    {sub.SubCategoryName}
-                  </ChipLink>
+                  />
                 ))}
-              </div>
+              </ul>
             )}
 
-            <div className="flex flex-col gap-3 card-surface p-2.5 sm:flex-row sm:items-center">
-              <form
-                role="search"
-                className="relative flex-1"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  const value = String(new FormData(event.currentTarget).get('search') ?? '').trim();
-                  goTo({ search: value || undefined, tag: query.tag, sort: query.sort });
-                }}
+            <form
+              role="search"
+              className="relative"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const value = String(new FormData(event.currentTarget).get('search') ?? '').trim();
+                goTo({ search: value || undefined, tag: query.tag, sort: query.sort });
+              }}
+            >
+              <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                key={query.search ?? ''}
+                name="search"
+                type="search"
+                enterKeyHint="search"
+                maxLength={100}
+                defaultValue={query.search}
+                placeholder={
+                  source.kind === 'category' && (subCategoryName ?? categoryName)
+                    ? t('catalog.searchIn', { name: subCategoryName ?? categoryName ?? '' })
+                    : t('catalog.searchPlaceholder')
+                }
+                aria-label={t('header.search')}
+                className="rounded-pill bg-surface pl-10 shadow-card"
+              />
+            </form>
+
+            {/* result count + sort: one-click pills on tablet and up, a dropdown on phones */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-[13px] font-medium text-muted-foreground" aria-live="polite">
+                {result && result.Items.length > 0
+                  ? t('catalog.showing', {
+                      from: formatNumber((result.Page - 1) * result.PageSize + 1),
+                      to: formatNumber((result.Page - 1) * result.PageSize + result.Items.length),
+                      total: formatNumber(result.TotalCount),
+                    })
+                  : ' '}
+              </p>
+              <div
+                role="group"
+                aria-label={t('catalog.sortLabel')}
+                className="hidden items-center gap-1 rounded-pill bg-surface-muted p-1 ring-1 ring-border/60 md:flex"
               >
-                <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  key={query.search ?? ''}
-                  name="search"
-                  type="search"
-                  maxLength={100}
-                  defaultValue={query.search}
-                  placeholder={
-                    source.kind === 'category' && (subCategoryName ?? categoryName)
-                      ? t('catalog.searchIn', { name: subCategoryName ?? categoryName ?? '' })
-                      : t('catalog.searchPlaceholder')
-                  }
-                  aria-label={t('header.search')}
-                  className="rounded-pill pl-10"
-                />
-              </form>
-              <label className="flex items-center gap-2.5 text-sm text-muted-foreground sm:pr-1">
+                <ArrowUpDown className="mx-2 size-4 text-muted-foreground" aria-hidden />
+                {productSortOptions.map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    aria-pressed={query.sort === option}
+                    onClick={() => goTo({ search: query.search, tag: query.tag, sort: option })}
+                    className={cn(
+                      'h-8 rounded-pill px-3.5 text-[13px] font-semibold whitespace-nowrap transition-colors',
+                      query.sort === option
+                        ? 'bg-surface text-foreground shadow-card'
+                        : 'text-muted-foreground hover:text-foreground',
+                    )}
+                  >
+                    {t(`catalog.sort.${option}`)}
+                  </button>
+                ))}
+              </div>
+              <label className="flex items-center gap-2 text-sm text-muted-foreground md:hidden">
                 <ArrowUpDown className="size-4 shrink-0" aria-hidden />
-                <span className="font-medium whitespace-nowrap">{t('catalog.sortLabel')}</span>
+                <span className="sr-only">{t('catalog.sortLabel')}</span>
                 <Select
                   value={query.sort}
                   onChange={(event) =>
                     goTo({ search: query.search, tag: query.tag, sort: event.target.value as ProductSort })
                   }
-                  className="w-auto min-w-48 flex-1 rounded-pill text-foreground sm:flex-none"
+                  className="h-10 w-auto rounded-pill text-foreground"
                 >
                   {productSortOptions.map((option) => (
                     <option key={option} value={option}>
@@ -234,13 +289,6 @@ export function ProductListing({ source }: { source: ListingSource }) {
             />
           ) : result ? (
             <>
-              <p className="-mt-1 text-[13px] font-medium text-muted-foreground" aria-live="polite">
-                {t('catalog.showing', {
-                  from: formatNumber((result.Page - 1) * result.PageSize + 1),
-                  to: formatNumber((result.Page - 1) * result.PageSize + result.Items.length),
-                  total: formatNumber(result.TotalCount),
-                })}
-              </p>
               <ProductGrid className={cn('transition-opacity', productsQuery.isPlaceholderData && 'opacity-60')}>
                 {result.Items.map((product) => (
                   <ProductCard key={product.ItemID} product={product} />
@@ -257,5 +305,57 @@ export function ProductListing({ source }: { source: ListingSource }) {
         </section>
       )}
     </CatalogLayout>
+  );
+}
+
+/** Picture tile of a sub-category (or "All …") above the item list; its count matches the list's total. */
+function SubCategoryTile({
+  href,
+  label,
+  imageUrl,
+  count,
+  active,
+}: {
+  href: string;
+  label: string;
+  imageUrl: string | null;
+  count: number | null;
+  active: boolean;
+}) {
+  const { t, formatNumber } = useI18n();
+  return (
+    <li className="w-24 shrink-0 sm:w-28">
+      <Link
+        href={href}
+        aria-current={active ? 'page' : undefined}
+        className="group flex flex-col items-center gap-2 text-center"
+      >
+        <span
+          className={cn(
+            'block aspect-square w-full overflow-hidden rounded-card bg-soft-well transition-[box-shadow,transform] duration-300 group-hover:-translate-y-0.5',
+            active ? 'shadow-glow ring-2 ring-primary' : 'ring-1 ring-border/70 group-hover:ring-primary/40',
+          )}
+        >
+          <ApiImage
+            path={imageUrl}
+            alt=""
+            className="size-full transition-transform duration-500 group-hover:scale-[1.06]"
+          />
+        </span>
+        <span
+          className={cn(
+            'line-clamp-2 text-[12.5px] leading-tight font-semibold',
+            active ? 'text-primary' : 'text-foreground/85 group-hover:text-foreground',
+          )}
+        >
+          {label}
+        </span>
+        {count !== null && (
+          <span className="-mt-1 text-[11px] text-muted-foreground tabular-nums">
+            {count === 1 ? t('catalog.itemCountOne') : t('catalog.itemCount', { count: formatNumber(count) })}
+          </span>
+        )}
+      </Link>
+    </li>
   );
 }

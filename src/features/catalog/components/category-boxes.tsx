@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { LayoutGrid } from 'lucide-react';
 import { routes } from '@/config/routes';
-import { useT } from '@/i18n/i18n-provider';
+import { useI18n } from '@/i18n/i18n-provider';
 import { ApiImage } from '@/components/ui/api-image';
 import { SectionHeading } from '@/components/ui/section-heading';
 import { useShop } from '@/features/shop/shop-context';
@@ -15,7 +15,7 @@ import type { Category } from '../types';
  * chosen branch, so a tile never advertises products that are out of stock there.
  */
 export function CategoryBoxes({ categories }: { categories: Category[] }) {
-  const t = useT();
+  const { t, formatNumber } = useI18n();
   const { businessUnit } = useShop();
   const boxes = categories.filter((c) => c.IsShowOnHome && c.ProductCount > 0);
   if (boxes.length === 0) return null;
@@ -50,7 +50,7 @@ export function CategoryBoxes({ categories }: { categories: Category[] }) {
                     {category.CategoryName}
                   </b>
                   <small className="text-[11px] font-medium text-muted-foreground">
-                    {count === 1 ? t('catalog.itemCountOne') : t('catalog.itemCount', { count })}
+                    {count === 1 ? t('catalog.itemCountOne') : t('catalog.itemCount', { count: formatNumber(count) })}
                   </small>
                 </span>
               </Link>

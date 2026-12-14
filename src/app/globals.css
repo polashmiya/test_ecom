@@ -71,6 +71,16 @@
   --animate-fade-in: fade-in 180ms ease-out;
   --animate-pop-in: pop-in 260ms cubic-bezier(0.2, 0.9, 0.3, 1.1);
   --animate-rise: rise 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-sheet-up: sheet-up 320ms cubic-bezier(0.2, 0.9, 0.3, 1);
+
+  @keyframes sheet-up {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: none;
+    }
+  }
 
   @keyframes rise {
     from {
@@ -134,6 +144,12 @@
   @media (width >= 64rem) {
     padding-inline: 1.5rem;
   }
+}
+
+/* Slim themed scrollbar for scrolling lists inside panels (category sidebar, flyouts). */
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--sf-border) transparent;
 }
 
 @utility scrollbar-none {

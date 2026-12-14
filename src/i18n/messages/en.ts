@@ -56,7 +56,8 @@ export const en = {
     open: 'Learn more',
   },
   catalog: {
-    allCategory: 'All Category',
+    allCategory: 'Categories',
+    viewAll: 'View all',
     allProducts: 'All products',
     allOf: 'All {name}',
     ourCategories: 'Our Product Categories',
@@ -117,6 +118,15 @@ export const en = {
     zoomHint: 'Hover or tap the image to zoom',
     viewDetails: 'View details: {name}',
     branchNote: 'Price and stock at {branch}.',
+    total: 'Total',
+    soldByWeight: 'Sold by weight',
+    weightNote: 'The final price is set by the actual weight packed for you.',
+    orderByPhone: 'Order by phone',
+    orderByPhoneText: 'Online ordering is coming soon. Until then, call the branch to order.',
+    callNumber: 'Call {number}',
+    shoppingInfo: 'Shopping info',
+    yourBranch: 'Your branch',
+    branchPhone: 'Branch phone',
   },
   errors: {
     genericTitle: 'Something went wrong',
@@ -142,6 +152,10 @@ export const en = {
     shopByCategory: 'Shop by category',
     helpLine: 'Help line',
     home: 'Home',
+    language: 'Language',
+    mobileNav: 'Shop navigation',
+    categories: 'Categories',
+    call: 'Call',
   },
 };
 

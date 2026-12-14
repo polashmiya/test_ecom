@@ -17,13 +17,27 @@ interface DialogProps {
   className?: string;
   /** Element id for aria-labelledby. */
   labelId?: string;
+  /** 'center' (default) or 'sheet': slides up from the bottom edge, for phones. */
+  variant?: 'center' | 'sheet';
 }
 
 /**
  * Modal built on the native <dialog>: focus trap, Esc and top layer come from
- * the browser. Used for the branch picker and the pop-up banner.
+ * the browser. Used for the branch picker, the pop-up banner and (as a
+ * bottom sheet) the phone category list.
  */
-export function Dialog({ open, onClose, title, description, children, footer, className, labelId }: DialogProps) {
+export function Dialog({
+  open,
+  onClose,
+  title,
+  description,
+  children,
+  footer,
+  className,
+  labelId,
+  variant = 'center',
+}: DialogProps) {
+  const sheet = variant === 'sheet';
   const ref = useRef<HTMLDialogElement>(null);
   const t = useT();
   const autoId = useId();
@@ -48,11 +62,23 @@ export function Dialog({ open, onClose, title, description, children, footer, cl
         if (event.target === event.currentTarget) onClose?.();
       }}
       className={cn(
-        'm-auto w-[min(32rem,calc(100%-2rem))] max-w-none overflow-visible bg-transparent p-0 text-foreground open:animate-pop-in',
+        'max-w-none overflow-visible bg-transparent p-0 text-foreground',
+        sheet
+          ? 'mx-0 mt-auto mb-0 max-h-none w-full open:animate-sheet-up'
+          : 'm-auto w-[min(32rem,calc(100%-2rem))] open:animate-pop-in',
         className,
       )}
     >
-      <div className="relative max-h-[85dvh] overflow-y-auto rounded-hero bg-surface p-6 shadow-popover ring-1 ring-border/70 sm:p-8">
+      <div
+        className={cn(
+          'relative overflow-y-auto bg-surface shadow-popover ring-1 ring-border/70',
+          sheet
+            ? 'max-h-[85dvh] rounded-t-hero px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))]'
+            : 'max-h-[85dvh] rounded-hero p-6 sm:p-8',
+        )}
+      >
+        {/* sheet grab handle */}
+        {sheet && <span aria-hidden className="mx-auto mb-4 block h-1 w-10 rounded-pill bg-border" />}
         {/* thin brand line along the top edge */}
         <span aria-hidden className="absolute inset-x-10 top-0 h-px hairline-accent" />
         {onClose && (
@@ -60,7 +86,10 @@ export function Dialog({ open, onClose, title, description, children, footer, cl
             variant="ghost"
             size="icon-sm"
             shape="pill"
-            className="absolute top-4 right-4 bg-surface-muted text-muted-foreground hover:text-foreground"
+            className={cn(
+              'absolute right-4 bg-surface-muted text-muted-foreground hover:text-foreground',
+              sheet ? 'top-6' : 'top-4',
+            )}
             onClick={onClose}
             aria-label={t('common.close')}
           >
