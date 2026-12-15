@@ -74,34 +74,31 @@ function SkeletonLoader() {
             <Logo className="h-9 w-[40px]" />
           </div>
           <Bone className="hidden h-5 w-32 sm:block" />
-          <Bone className="hidden h-12 w-56 rounded-pill lg:block" />
-          <Bone className="mx-auto hidden h-12 max-w-2xl flex-1 rounded-pill md:block" />
+          <Bone className="hidden h-12 w-56 lg:block" />
+          <Bone className="mx-auto hidden h-12 max-w-3xl flex-1 md:block" />
         </div>
       </div>
       <div className="border-b border-border/70 bg-surface">
         <div className="container-page flex h-14 items-center gap-3">
-          <Bone className="h-10 w-44 rounded-pill" />
-          <Bone className="h-9 w-24 rounded-pill" />
-          <Bone className="h-9 w-24 rounded-pill" />
+          <Bone className="h-10 w-44" />
+          <Bone className="h-9 w-24" />
+          <Bone className="h-9 w-24" />
         </div>
       </div>
-      <div className="container-page grid flex-1 items-start gap-8 py-8 lg:grid-cols-[16.5rem_minmax(0,1fr)]">
+      <div className="container-page grid flex-1 items-start gap-6 py-4 lg:grid-cols-[15rem_minmax(0,1fr)] lg:py-6">
         <div className="hidden flex-col gap-4 card-surface p-4 lg:flex">
-          {Array.from({ length: 7 }, (_, i) => (
-            <div key={i} className="flex items-center gap-3">
-              <Bone className="size-9 rounded-pill" />
-              <Bone className="h-4 flex-1" />
-            </div>
+          {Array.from({ length: 10 }, (_, i) => (
+            <Bone key={i} className="h-4" />
           ))}
         </div>
         <div className="flex min-w-0 flex-col gap-8">
           <Bone className="h-64 rounded-hero sm:h-72 lg:h-80" />
-          <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 xl:grid-cols-5">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 xl:grid-cols-5">
             {Array.from({ length: 5 }, (_, i) => (
-              <div key={i} className="flex flex-col gap-2 card-surface p-2">
-                <Bone className="aspect-square w-full rounded-inner" />
-                <Bone className="mx-1.5 h-4 w-4/5" />
-                <Bone className="mx-1.5 h-4 w-1/2" />
+              <div key={i} className="flex flex-col gap-3 overflow-hidden card-surface pb-4">
+                <Bone className="aspect-square w-full rounded-none" />
+                <Bone className="mx-3.5 h-3 w-4/5" />
+                <Bone className="mx-3.5 h-4 w-1/3" />
               </div>
             ))}
           </div>

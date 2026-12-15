@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react';
 import { cn } from '@/lib/utils/cn';
 
 const chipClass =
-  'inline-flex h-9 items-center gap-1.5 rounded-pill border px-4 text-[13px] font-semibold whitespace-nowrap transition-[background-color,border-color,color,box-shadow] duration-200';
+  'inline-flex h-9 items-center gap-1.5 rounded-control border px-4 text-[13px] font-semibold whitespace-nowrap transition-[background-color,border-color,color,box-shadow] duration-200';
 
 function chipState(active?: boolean) {
   return active

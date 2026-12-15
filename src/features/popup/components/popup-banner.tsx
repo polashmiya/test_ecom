@@ -36,7 +36,7 @@ export function PopupBanner({ popup }: { popup: Popup }) {
       description={popup.Message ? <p className="mt-2 text-[15px] text-foreground/85">{popup.Message}</p> : undefined}
       footer={
         <>
-          <Button variant="outline" shape="pill" onClick={close}>
+          <Button variant="outline" onClick={close}>
             {t('common.close')}
           </Button>
           {popup.LinkUrl && (
@@ -45,7 +45,7 @@ export function PopupBanner({ popup }: { popup: Popup }) {
               target="_blank"
               rel="noopener noreferrer"
               onClick={close}
-              className={buttonVariants({ shape: 'pill' })}
+              className={buttonVariants()}
             >
               {t('popup.open')}
               <ExternalLink />

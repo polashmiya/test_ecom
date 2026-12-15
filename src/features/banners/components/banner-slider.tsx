@@ -203,7 +203,7 @@ function Slide({ banner }: { banner: Banner }) {
             href={banner.LinkUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className={cn(buttonVariants({ variant: 'onDark', shape: 'pill', size: 'lg' }), 'mt-2')}
+            className={cn(buttonVariants({ variant: 'onDark', size: 'lg' }), 'mt-2')}
           >
             {t('banner.viewAd')}
             <ExternalLink />

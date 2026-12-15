@@ -105,6 +105,8 @@ export const bn: Messages = {
     bestSelling: 'বেস্ট সেলার',
     perUnit: 'প্রতি {unit}',
     addToCart: 'কার্টে যোগ করুন',
+    add: 'যোগ',
+    added: 'যোগ হয়েছে',
     buyNow: 'এখনই কিনুন',
     size: 'সাইজ',
     selectSize: 'একটি সাইজ বেছে নিন',

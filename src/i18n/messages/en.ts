@@ -106,6 +106,8 @@ export const en = {
     bestSelling: 'Best seller',
     perUnit: 'per {unit}',
     addToCart: 'Add to cart',
+    add: 'Add',
+    added: 'Added',
     buyNow: 'Buy now',
     size: 'Size',
     selectSize: 'Select a size',

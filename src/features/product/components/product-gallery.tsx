@@ -25,10 +25,10 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
   };
 
   return (
-    <div className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--spacing-header)+1.5rem)]">
+    <div className="flex flex-col gap-3 lg:sticky lg:top-[calc(var(--spacing-header-full)+1.25rem)]">
       <div
         className={cn(
-          'relative aspect-square overflow-hidden rounded-hero bg-media shadow-card ring-1 ring-border/70',
+          'relative aspect-square max-h-[38rem] w-full overflow-hidden rounded-hero bg-media ring-1 ring-border/70',
           current && (zoomed ? 'cursor-zoom-out' : 'cursor-zoom-in'),
         )}
         onPointerEnter={(e) => current && e.pointerType === 'mouse' && setZoomed(true)}
@@ -45,12 +45,12 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
           path={current}
           alt={t('product.imageOf', { number: active + 1, name })}
           loading="eager"
-          className="size-full object-contain p-6 transition-transform duration-200 ease-out"
+          className="size-full object-contain p-8 transition-transform duration-500 ease-smooth"
           style={{ transform: zoomed ? 'scale(2.2)' : undefined, transformOrigin: origin }}
           draggable={false}
         />
         {current && !zoomed && (
-          <span className="pointer-events-none absolute bottom-4 left-4 inline-flex items-center gap-1.5 rounded-pill bg-surface/85 px-3 py-1.5 text-[11px] font-semibold text-muted-foreground shadow-sm ring-1 ring-border/60 backdrop-blur">
+          <span className="pointer-events-none absolute bottom-4 left-4 inline-flex items-center gap-1.5 rounded-control bg-surface/85 px-3 py-1.5 text-[11px] font-semibold text-muted-foreground shadow-sm ring-1 ring-border/60 backdrop-blur">
             <ZoomIn className="size-3.5" />
             {t('product.zoomHint')}
           </span>
@@ -67,8 +67,8 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
                 aria-label={t('product.imageOf', { number: i + 1, name })}
                 aria-current={i === active}
                 className={cn(
-                  'block size-18 overflow-hidden rounded-control bg-media ring-2 transition-[box-shadow,opacity] sm:size-20',
-                  i === active ? 'ring-primary' : 'opacity-70 ring-border/70 hover:opacity-100',
+                  'block size-16 overflow-hidden rounded-control bg-media ring-1 transition-[box-shadow,opacity] duration-300 sm:size-18',
+                  i === active ? 'ring-[1.5px] ring-foreground' : 'opacity-60 ring-border hover:opacity-100',
                 )}
               >
                 <ApiImage path={image} alt="" className="size-full object-contain p-1.5" />

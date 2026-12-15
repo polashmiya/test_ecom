@@ -19,9 +19,12 @@ export function ShoppingInfoPanel({ product }: { product: ProductDetail }) {
   const helpLine = businessUnit.MobileNumber !== branch.MobileNumber ? businessUnit.MobileNumber : null;
 
   return (
-    <aside className="card-surface p-5" aria-label={t('product.shoppingInfo')}>
-      <h2 className="mb-4 text-eyebrow text-muted-foreground">{t('product.shoppingInfo')}</h2>
-      <ul className="flex flex-col divide-y divide-border/70">
+    <aside
+      className="border-border/70 max-xl:border-t max-xl:pt-6 xl:border-l xl:pl-8"
+      aria-label={t('product.shoppingInfo')}
+    >
+      <h2 className="mb-4 text-sm font-semibold">{t('product.shoppingInfo')}</h2>
+      <ul className="flex flex-col gap-5">
         <InfoRow icon={<MapPin />} label={t('product.yourBranch')}>
           <span className="block font-semibold text-foreground">{branch.BranchName}</span>
           {branch.BranchAddress && <span className="block">{branch.BranchAddress}</span>}
@@ -73,12 +76,10 @@ export function ShoppingInfoPanel({ product }: { product: ProductDetail }) {
 
 function InfoRow({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
   return (
-    <li className="flex gap-3 py-3.5 first:pt-0 last:pb-0">
-      <span className="grid size-9 shrink-0 place-items-center rounded-control bg-primary-soft text-primary [&_svg]:size-4">
-        {icon}
-      </span>
+    <li className="flex gap-3">
+      <span className="mt-0.5 shrink-0 text-primary [&_svg]:size-[1.1rem] [&_svg]:stroke-[1.75]">{icon}</span>
       <div className="min-w-0 flex-1 text-[13px] leading-relaxed text-muted-foreground">
-        <p className="mb-1 text-caption text-muted-foreground/80">{label}</p>
+        <p className="mb-0.5 text-xs text-muted-foreground">{label}</p>
         {children}
       </div>
     </li>

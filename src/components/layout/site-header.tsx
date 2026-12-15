@@ -97,10 +97,10 @@ function BrandBand() {
             onClick={() =>
               openBranchDialog(businessUnit.BusinessUnitID, window.location.pathname + window.location.search)
             }
-            className="group flex h-12 min-w-0 items-center gap-2.5 rounded-pill border border-border bg-surface py-1 pr-3 pl-1 text-left transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-card lg:w-56"
+            className="group flex h-12 min-w-0 items-center gap-2.5 rounded-control border border-border bg-surface py-1 pr-3 pl-1 text-left transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-card lg:w-56"
             aria-label={`${t('branch.label')}: ${branch.BranchName}. ${t('branch.change')}`}
           >
-            <span className="grid size-10 shrink-0 place-items-center rounded-pill bg-primary-soft text-primary">
+            <span className="grid size-10 shrink-0 place-items-center rounded-[0.35rem] bg-primary-soft text-primary">
               <MapPin className="size-4" />
             </span>
             <span className="flex min-w-0 flex-1 flex-col leading-tight">
@@ -114,7 +114,7 @@ function BrandBand() {
         {businessUnit && canShop ? (
           <HeaderSearch
             businessUnitId={businessUnit.BusinessUnitID}
-            className="mx-auto hidden max-w-2xl flex-1 md:flex"
+            className="mx-auto hidden max-w-3xl flex-1 md:flex"
           />
         ) : (
           <div className="flex-1" />
@@ -122,7 +122,7 @@ function BrandBand() {
 
         <div className="ml-auto flex shrink-0 items-center gap-1.5 md:ml-0">
           <LanguageSwitcher className="max-sm:w-10 max-sm:justify-center max-sm:px-0 max-sm:[&>span]:sr-only" />
-          <ThemeSwitcher buttonClassName="rounded-pill border border-border bg-surface hover:border-primary/40" />
+          <ThemeSwitcher buttonClassName="rounded-control border border-border bg-surface hover:border-primary/40" />
           {businessUnit && branch && (
             <CartButton accountId={site.AccountID} businessUnitId={businessUnit.BusinessUnitID} />
           )}
@@ -182,14 +182,14 @@ function HeaderSearch({
         placeholder={t('catalog.searchPlaceholder')}
         aria-label={t('header.search')}
         className={cn(
-          'min-w-0 flex-1 rounded-pill border border-border bg-surface-muted/70 pl-11 text-sm text-foreground transition-[background-color,border-color,box-shadow] placeholder:text-muted-foreground/80 hover:border-foreground/20 focus:border-primary focus:bg-surface focus:ring-4 focus:ring-primary/12 focus:outline-none',
+          'min-w-0 flex-1 rounded-control border border-border bg-surface-muted/70 pl-11 text-sm text-foreground transition-[background-color,border-color,box-shadow] placeholder:text-muted-foreground/80 hover:border-foreground/20 focus:border-primary focus:bg-surface focus:ring-4 focus:ring-primary/12 focus:outline-none',
           compact ? 'h-11 pr-24' : 'h-12 pr-28',
         )}
       />
       <button
         type="submit"
         className={cn(
-          'absolute top-1.5 right-1.5 bottom-1.5 rounded-pill bg-primary text-sm font-semibold text-primary-foreground shadow-glow transition-colors hover:bg-primary-hover',
+          'absolute top-1.5 right-1.5 bottom-1.5 rounded-[0.35rem] bg-primary text-sm font-semibold text-primary-foreground shadow-glow transition-colors hover:bg-primary-hover',
           compact ? 'px-4' : 'px-5',
         )}
       >
@@ -207,17 +207,20 @@ function NavBar() {
 
   const tabClass = (active: boolean) =>
     cn(
-      'inline-flex h-9 shrink-0 items-center gap-2 rounded-pill px-4 text-[13px] font-semibold whitespace-nowrap transition-colors',
+      'inline-flex h-9 shrink-0 items-center gap-2 rounded-control px-4 text-[13px] font-semibold whitespace-nowrap transition-colors',
       active
         ? 'bg-foreground text-background shadow-sm'
         : 'text-foreground/70 hover:bg-surface-muted hover:text-foreground',
     );
 
   return (
-    <nav aria-label={t('site.ourConcerns')} className="border-b border-border/70 bg-surface">
-      <div className="container-page flex h-14 items-center gap-4">
+    <nav
+      aria-label={t('site.ourConcerns')}
+      className="relative z-30 border-b border-border/70 bg-surface lg:sticky lg:top-header"
+    >
+      <div className="container-page flex h-14 items-center gap-4 lg:h-nav">
         {businessUnit && branch && (
-          <div className="hidden shrink-0 lg:block">
+          <div className="hidden h-full shrink-0 lg:block">
             <CategoryMenu
               scope={{
                 accountId: site.AccountID,
@@ -227,7 +230,6 @@ function NavBar() {
             />
           </div>
         )}
-        {businessUnit && branch && <span aria-hidden className="hidden h-6 w-px bg-border lg:block" />}
 
         <div className="-mx-1 scrollbar-none flex min-w-0 flex-1 items-center gap-1 overflow-x-auto px-1">
           <Link href={routes.home()} className={tabClass(!businessUnit)} aria-label={t('header.home')}>

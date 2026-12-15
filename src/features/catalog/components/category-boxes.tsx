@@ -1,9 +1,10 @@
 'use client';
 
-import Link from 'next/link';
-import { LayoutGrid } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { routes } from '@/config/routes';
 import { useI18n } from '@/i18n/i18n-provider';
+import { cn } from '@/lib/utils/cn';
+import { SmoothLink } from '@/components/ui/smooth-link';
 import { ApiImage } from '@/components/ui/api-image';
 import { SectionHeading } from '@/components/ui/section-heading';
 import { useShop } from '@/features/shop/shop-context';
@@ -19,41 +20,59 @@ export function CategoryBoxes({ categories }: { categories: Category[] }) {
   const { businessUnit } = useShop();
   const boxes = categories.filter((c) => c.IsShowOnHome && c.ProductCount > 0);
   if (boxes.length === 0) return null;
+  // square picture tiles once the admin has added pictures, slim text tiles until then
+  const hasImages = boxes.some((c) => c.ImageUrl);
 
   return (
     <section aria-label={t('catalog.ourCategories')}>
-      <SectionHeading icon={<LayoutGrid />} title={t('catalog.ourCategories')} />
-      <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 sm:gap-4 lg:grid-cols-5 xl:grid-cols-6">
+      <SectionHeading title={t('catalog.ourCategories')} />
+      <ul
+        className={cn(
+          'grid stagger gap-2.5',
+          hasImages
+            ? 'grid-cols-3 sm:grid-cols-4 sm:gap-4 lg:grid-cols-6 2xl:grid-cols-8'
+            : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6',
+        )}
+      >
         {boxes.map((category) => {
           const count = category.InStockCount ?? category.ProductCount;
+          const label = (
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <b className="truncate text-[13.5px] leading-tight font-semibold transition-colors group-hover:text-primary">
+                {category.CategoryName}
+              </b>
+              <small className="text-[11px] text-muted-foreground">
+                {count === 1 ? t('catalog.itemCountOne') : t('catalog.itemCount', { count: formatNumber(count) })}
+              </small>
+            </span>
+          );
           return (
             <li key={category.CategoryID}>
-              <Link
+              <SmoothLink
                 href={routes.category(businessUnit.BusinessUnitID, category.CategoryID)}
-                className="group flex h-full card-hover flex-col items-center gap-3 card-surface p-2 pb-3.5 text-center"
+                className={cn(
+                  'group flex h-full card-hover overflow-hidden card-surface',
+                  hasImages ? 'flex-col' : 'h-15 items-center gap-2 px-4',
+                )}
               >
-                <span className="relative block aspect-square w-full overflow-hidden rounded-inner bg-soft-well">
-                  {category.ImageUrl ? (
-                    <ApiImage
-                      path={category.ImageUrl}
-                      alt=""
-                      className="size-full transition-transform duration-500 ease-out group-hover:scale-[1.07]"
-                    />
-                  ) : (
-                    <span className="grid size-full place-items-center text-primary/60">
-                      <LayoutGrid className="size-1/4" strokeWidth={1.25} />
+                {hasImages ? (
+                  <>
+                    <span className="block aspect-square w-full overflow-hidden border-b border-border/60 bg-surface-muted">
+                      <ApiImage
+                        path={category.ImageUrl}
+                        alt=""
+                        className="size-full transition-transform duration-700 ease-smooth group-hover:scale-[1.05]"
+                      />
                     </span>
-                  )}
-                </span>
-                <span className="flex min-w-0 flex-col gap-0.5 px-1">
-                  <b className="line-clamp-1 text-[13px] leading-tight font-semibold transition-colors group-hover:text-primary">
-                    {category.CategoryName}
-                  </b>
-                  <small className="text-[11px] font-medium text-muted-foreground">
-                    {count === 1 ? t('catalog.itemCountOne') : t('catalog.itemCount', { count: formatNumber(count) })}
-                  </small>
-                </span>
-              </Link>
+                    <span className="flex p-3">{label}</span>
+                  </>
+                ) : (
+                  <>
+                    {label}
+                    <ArrowUpRight className="size-4 shrink-0 text-muted-foreground/50 transition-[color,translate] duration-300 ease-smooth group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary" />
+                  </>
+                )}
+              </SmoothLink>
             </li>
           );
         })}

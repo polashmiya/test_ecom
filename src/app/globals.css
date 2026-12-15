@@ -52,28 +52,40 @@
 
 @theme {
   /* Shape tokens: change these to restyle every card, control and pill. */
-  --radius-hero: 1.75rem; /* banners, gallery, dialogs */
-  --radius-card: 1.25rem; /* cards, panels */
-  --radius-inner: 0.875rem; /* image well inside a card (card radius minus its padding) */
-  --radius-control: 0.75rem; /* inputs, buttons, list rows */
+  --radius-hero: 0.875rem; /* banners, gallery, dialogs */
+  --radius-card: 0.625rem; /* cards, panels */
+  --radius-inner: 0.5rem; /* image well inside a card */
+  --radius-control: 0.5rem; /* inputs, buttons, list rows */
   --radius-pill: 9999px;
 
-  --shadow-card: 0 1px 2px rgb(18 22 20 / 0.04), 0 4px 16px -6px rgb(18 22 20 / 0.06);
-  --shadow-card-hover: 0 2px 4px rgb(18 22 20 / 0.04), 0 18px 40px -16px rgb(18 22 20 / 0.22);
+  --shadow-card: 0 1px 2px rgb(18 22 20 / 0.03);
+  --shadow-card-hover: 0 1px 2px rgb(18 22 20 / 0.04), 0 14px 32px -18px rgb(18 22 20 / 0.24);
   --shadow-popover: 0 2px 6px rgb(18 22 20 / 0.06), 0 28px 64px -20px rgb(18 22 20 / 0.32);
   /* Floating element over a dark banner. */
   --shadow-lift: 0 24px 48px -24px rgb(0 0 0 / 0.6);
 
   /* Layout */
-  --container-page: 1360px;
+  --container-page: 1840px;
   --spacing-header: 4.75rem;
+  --spacing-nav: 3rem; /* nav bar under it, sticky on desktop */
+  --spacing-header-full: 7.75rem; /* both together: offset of sticky side panels */
 
-  --animate-fade-in: fade-in 180ms ease-out;
-  --animate-pop-in: pop-in 260ms cubic-bezier(0.2, 0.9, 0.3, 1.1);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-fade-in: fade-in 260ms ease-out;
+  --animate-pop-in: pop-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
   --animate-rise: rise 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  --animate-sheet-up: sheet-up 320ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  --animate-sheet-up: sheet-up 420ms cubic-bezier(0.22, 1, 0.36, 1);
 
-  --animate-drawer-in: drawer-in 280ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  --animate-drawer-in: drawer-in 460ms cubic-bezier(0.22, 1, 0.36, 1);
+  /* Cart count after a product is added. */
+  --animate-bump: bump 420ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  @keyframes bump {
+    40% {
+      transform: scale(1.35);
+    }
+  }
 
   @keyframes drawer-in {
     from {
@@ -127,6 +139,11 @@
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
+    /* The page scrolls without a visible scrollbar. Delete these two rules to show it again. */
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+      display: none;
+    }
   }
   body {
     @apply bg-background font-sans text-[15px] leading-relaxed text-foreground antialiased;
@@ -151,16 +168,10 @@
   margin-inline: auto;
   width: 100%;
   max-width: var(--container-page);
-  padding-inline: 1rem;
+  padding-inline: 0.75rem;
   @media (width >= 64rem) {
-    padding-inline: 1.5rem;
+    padding-inline: 1.25rem;
   }
-}
-
-/* Slim themed scrollbar for scrolling lists inside panels (category sidebar, flyouts). */
-@utility scrollbar-thin {
-  scrollbar-width: thin;
-  scrollbar-color: var(--sf-border) transparent;
 }
 
 @utility scrollbar-none {
@@ -195,21 +206,54 @@
 /* Lift on hover for clickable cards (product, category, concern). */
 @utility card-hover {
   transition:
-    box-shadow 300ms ease-out,
-    transform 300ms ease-out;
+    box-shadow 400ms var(--ease-smooth),
+    translate 400ms var(--ease-smooth);
   &:hover {
-    transform: translateY(-4px);
+    translate: 0 -2px;
     box-shadow:
-      0 0 0 1px color-mix(in oklab, var(--sf-primary) 25%, transparent),
+      0 0 0 1px color-mix(in oklab, var(--sf-foreground) 14%, transparent),
       var(--shadow-card-hover);
+  }
+}
+
+/* Children of a list or grid appear one after another. */
+@utility stagger {
+  & > * {
+    animation: rise 560ms var(--ease-smooth) both;
+  }
+  & > :nth-child(2) {
+    animation-delay: 45ms;
+  }
+  & > :nth-child(3) {
+    animation-delay: 90ms;
+  }
+  & > :nth-child(4) {
+    animation-delay: 135ms;
+  }
+  & > :nth-child(5) {
+    animation-delay: 180ms;
+  }
+  & > :nth-child(n + 6) {
+    animation-delay: 225ms;
+  }
+}
+
+/* A section fades up as it scrolls into view (browsers without scroll timelines just show it). */
+@utility reveal {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
   }
 }
 
 /* Small uppercase label above a title ("eyebrow"). */
 @utility text-eyebrow {
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
+  font-weight: 600;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   line-height: 1.2;
 }
@@ -296,12 +340,24 @@
   }
 }
 
+/* System setting "no animations": nothing moves or grows, but short fades stay, so changes are still soft. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+    transition-property: opacity, visibility, color, background-color, border-color, box-shadow !important;
+  }
+  .animate-ping,
+  .animate-bump,
+  .sf-slide,
+  .sf-bone::after {
+    animation: none !important;
+  }
+  .animate-rise,
+  .animate-pop-in,
+  .stagger > *,
+  dialog[open] {
+    animation-name: fade-in !important;
   }
 }
 
@@ -330,18 +386,20 @@
 .sf-spin {
   animation: sf-spin 1.1s linear infinite;
 }
-/* skeleton blocks: a soft light sweep */
+/* skeleton blocks: a slow, soft light sweep; the block itself fades in so a fast answer never flashes */
 .sf-bone {
   position: relative;
   overflow: hidden;
+  opacity: 0;
+  animation: sf-fade-in 400ms ease-out 80ms forwards;
 }
 .sf-bone::after {
   content: '';
   position: absolute;
   inset: 0;
   transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--sf-surface) 65%, transparent), transparent);
-  animation: sf-sweep 1.6s ease-in-out infinite;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--sf-surface) 75%, transparent), transparent);
+  animation: sf-sweep 2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 @keyframes sf-fade-in {
   to {

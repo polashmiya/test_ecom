@@ -18,9 +18,13 @@ export function ConcernList() {
   }
 
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+    <ul className="flex flex-wrap justify-center gap-4">
       {site.BusinessUnits.map((bu, i) => (
-        <li key={bu.BusinessUnitID} className="animate-rise" style={{ animationDelay: `${i * 70}ms` }}>
+        <li
+          key={bu.BusinessUnitID}
+          className="w-full animate-rise sm:w-[calc(50%-0.5rem)] lg:w-[25rem]"
+          style={{ animationDelay: `${i * 70}ms` }}
+        >
           <ConcernCard businessUnit={bu} />
         </li>
       ))}

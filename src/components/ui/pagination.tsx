@@ -1,10 +1,10 @@
 'use client';
 
-import Link from 'next/link';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useT } from '@/i18n/i18n-provider';
 import { cn } from '@/lib/utils/cn';
 import { buttonVariants } from './button';
+import { SmoothLink } from './smooth-link';
 
 /** Page numbers with ellipses: 1 … 4 5 6 … 12 */
 function pageWindow(page: number, totalPages: number): (number | 'gap')[] {
@@ -33,10 +33,7 @@ export function Pagination({
   if (totalPages <= 1) return null;
 
   const item = (active?: boolean) =>
-    cn(
-      buttonVariants({ variant: active ? 'primary' : 'outline', size: 'icon', shape: 'pill' }),
-      'size-11 tabular-nums',
-    );
+    cn(buttonVariants({ variant: active ? 'primary' : 'outline', size: 'icon' }), 'size-11 tabular-nums');
 
   return (
     <nav
@@ -44,9 +41,9 @@ export function Pagination({
       className={cn('flex flex-wrap items-center justify-center gap-2', className)}
     >
       {page > 1 ? (
-        <Link href={hrefForPage(page - 1)} className={item()} aria-label={t('catalog.previousPage')} scroll>
+        <SmoothLink href={hrefForPage(page - 1)} className={item()} aria-label={t('catalog.previousPage')}>
           <ChevronLeft />
-        </Link>
+        </SmoothLink>
       ) : (
         <span className={cn(item(), 'opacity-40')} aria-hidden>
           <ChevronLeft />
@@ -58,7 +55,7 @@ export function Pagination({
             …
           </span>
         ) : (
-          <Link
+          <SmoothLink
             key={p}
             href={hrefForPage(p)}
             className={item(p === page)}
@@ -66,13 +63,13 @@ export function Pagination({
             aria-current={p === page ? 'page' : undefined}
           >
             {p}
-          </Link>
+          </SmoothLink>
         ),
       )}
       {page < totalPages ? (
-        <Link href={hrefForPage(page + 1)} className={item()} aria-label={t('catalog.nextPage')}>
+        <SmoothLink href={hrefForPage(page + 1)} className={item()} aria-label={t('catalog.nextPage')}>
           <ChevronRight />
-        </Link>
+        </SmoothLink>
       ) : (
         <span className={cn(item(), 'opacity-40')} aria-hidden>
           <ChevronRight />

@@ -20,11 +20,12 @@ export function useAddToCart() {
   const showToast = useToast((state) => state.show);
   const change = useCartChange(scope);
 
-  const add = (item: CartItemInput, options?: { openCart?: boolean }) =>
+  const add = (item: CartItemInput, options?: { openCart?: boolean; onAdded?: () => void }) =>
     change.mutate(
       { type: 'add', item },
       {
         onSuccess: () => {
+          options?.onAdded?.();
           if (options?.openCart) openPanel();
           else
             showToast({

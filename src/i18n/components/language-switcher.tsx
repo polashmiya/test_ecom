@@ -20,7 +20,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
       lang={next}
       aria-label={`${t('header.language')}: ${localeNames[next]}`}
       className={cn(
-        'inline-flex h-10 shrink-0 items-center gap-1.5 rounded-pill border border-border bg-surface px-3.5 text-[13px] font-semibold transition-colors hover:border-primary/40 hover:text-primary',
+        'inline-flex h-10 shrink-0 items-center gap-1.5 rounded-control border border-border bg-surface px-3.5 text-[13px] font-semibold transition-colors hover:border-primary/40 hover:text-primary',
         className,
       )}
     >

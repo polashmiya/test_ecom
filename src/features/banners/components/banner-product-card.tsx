@@ -29,7 +29,7 @@ export function BannerProductCard({ product }: { product: BannerProduct }) {
         <span className="font-display text-xl font-semibold text-accent">{formatPrice(product.Price)}</span>
         <Link
           href={routes.product(product.BusinessUnitID, product.ItemID)}
-          className={cn(buttonVariants({ variant: 'onDark', size: 'sm', shape: 'pill' }), 'self-start sm:self-auto')}
+          className={cn(buttonVariants({ variant: 'onDark', size: 'sm' }), 'self-start sm:self-auto')}
         >
           <ShoppingBag />
           {t('banner.shopNow')}

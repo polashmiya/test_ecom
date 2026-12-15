@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils/cn';
  * Variants: primary (main action), accent, outline, soft, ghost, onDark (on banners).
  */
 export const buttonVariants = cva(
-  'inline-flex shrink-0 items-center justify-center gap-2 font-semibold tracking-[-0.005em] whitespace-nowrap transition-[background-color,border-color,color,box-shadow,transform,filter] duration-200 select-none active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45 disabled:shadow-none aria-disabled:pointer-events-none aria-disabled:opacity-45 [&_svg]:size-4 [&_svg]:shrink-0',
+  'inline-flex shrink-0 items-center justify-center gap-2 font-semibold tracking-[-0.005em] whitespace-nowrap transition-[background-color,border-color,color,box-shadow,transform,filter] duration-300 ease-smooth select-none active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45 disabled:shadow-none aria-disabled:pointer-events-none aria-disabled:opacity-45 [&_svg]:size-4 [&_svg]:shrink-0',
   {
     variants: {
       variant: {
@@ -27,15 +27,11 @@ export const buttonVariants = cva(
         icon: 'size-10 rounded-control',
         'icon-sm': 'size-8 rounded-control',
       },
-      shape: {
-        default: '',
-        pill: 'rounded-pill',
-      },
       block: {
         true: 'w-full',
       },
     },
-    defaultVariants: { variant: 'primary', size: 'md', shape: 'default' },
+    defaultVariants: { variant: 'primary', size: 'md' },
   },
 );
 
@@ -45,12 +41,11 @@ export function Button({
   className,
   variant,
   size,
-  shape,
   block,
   type = 'button',
   ...props
 }: ComponentProps<'button'> & ButtonVariantProps) {
-  return <button type={type} className={cn(buttonVariants({ variant, size, shape, block }), className)} {...props} />;
+  return <button type={type} className={cn(buttonVariants({ variant, size, block }), className)} {...props} />;
 }
 
 /** A link that looks like a button. */
@@ -58,9 +53,8 @@ export function ButtonLink({
   className,
   variant,
   size,
-  shape,
   block,
   ...props
 }: ComponentProps<typeof Link> & ButtonVariantProps) {
-  return <Link className={cn(buttonVariants({ variant, size, shape, block }), className)} {...props} />;
+  return <Link className={cn(buttonVariants({ variant, size, block }), className)} {...props} />;
 }

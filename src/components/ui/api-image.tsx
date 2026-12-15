@@ -23,6 +23,7 @@ interface ApiImageProps extends Omit<ComponentProps<'img'>, 'src'> {
 export function ApiImage({ path, alt, className, placeholderClassName, loading = 'lazy', ...props }: ApiImageProps) {
   const src = mediaUrl(path);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
 
   if (!src || failedSrc === src) {
     return (
@@ -47,8 +48,13 @@ export function ApiImage({ path, alt, className, placeholderClassName, loading =
       alt={alt}
       loading={loading}
       decoding="async"
+      // an image from the browser cache can finish before React listens for `load`
+      ref={(img) => {
+        if (img?.complete && img.naturalWidth > 0) setLoadedSrc(src);
+      }}
+      onLoad={() => setLoadedSrc(src)}
       onError={() => setFailedSrc(src)}
-      className={cn('object-cover', className)}
+      className={cn('object-cover', className, loadedSrc === src ? 'animate-fade-in' : 'opacity-0')}
       {...props}
     />
   );

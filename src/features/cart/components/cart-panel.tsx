@@ -68,11 +68,7 @@ function CartPanel({
         icon={<ShoppingBag />}
         title={t('cart.emptyTitle')}
         text={t('cart.emptyText')}
-        action={
-          <Button shape="pill" onClick={onClose}>
-            {t('cart.continue')}
-          </Button>
-        }
+        action={<Button onClick={onClose}>{t('cart.continue')}</Button>}
       />
     ) : (
       <>
@@ -123,7 +119,7 @@ function CartPanel({
               </span>
             </div>
             {!cart.CanCheckout && <p className="text-xs font-medium text-danger">{t('cart.fixIssues')}</p>}
-            <Button size="lg" shape="pill" block disabled={!features.checkout || !cart.CanCheckout || change.isPending}>
+            <Button size="lg" block disabled={!features.checkout || !cart.CanCheckout || change.isPending}>
               {t('cart.checkout')}
             </Button>
             {!features.checkout && (

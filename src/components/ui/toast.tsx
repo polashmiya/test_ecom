@@ -47,7 +47,7 @@ export function ToastHost() {
       {toast && (
         <div
           key={toast.id}
-          className="pointer-events-auto flex max-w-full animate-rise items-center gap-3 rounded-pill bg-foreground py-2 pr-2 pl-3 text-sm font-medium text-background shadow-popover"
+          className="pointer-events-auto flex max-w-full animate-rise items-center gap-3 rounded-card bg-foreground py-2 pr-2 pl-3 text-sm font-medium text-background shadow-popover"
         >
           <span
             className={cn(
@@ -65,7 +65,7 @@ export function ToastHost() {
                 toast.action?.onClick();
                 hide();
               }}
-              className="shrink-0 rounded-pill bg-background/15 px-3 py-1.5 text-[13px] font-semibold transition-colors hover:bg-background/25"
+              className="shrink-0 rounded-control bg-background/15 px-3 py-1.5 text-[13px] font-semibold transition-colors hover:bg-background/25"
             >
               {toast.action.label}
             </button>

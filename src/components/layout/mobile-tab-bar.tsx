@@ -15,7 +15,7 @@ import { useCartPanel } from '@/features/cart/cart-panel-store';
 import { CartCountBadge } from '@/features/cart/components/cart-button';
 import { useCartCount } from '@/features/cart/hooks';
 import { fetchCategories } from '@/features/catalog/api';
-import { CategoryAvatar } from '@/features/catalog/components/category-avatar';
+import { CategoryIcon } from '@/features/catalog/components/category-icon';
 import { useActiveShop } from '@/features/shop/use-active-shop';
 import { mobileSearchInputId } from './site-header';
 
@@ -196,11 +196,7 @@ function CategorySheet({ open, onClose, scope }: { open: boolean; onClose: () =>
               <li key={category.CategoryID} className="border-t border-border/60">
                 <div className="flex items-center px-2">
                   <Link href={routes.category(buId, category.CategoryID)} onClick={onClose} className={rowClass}>
-                    <CategoryAvatar
-                      name={category.CategoryName}
-                      imageUrl={category.ImageUrl}
-                      className="rounded-control"
-                    />
+                    <CategoryIcon name={category.CategoryName} imageUrl={category.ImageUrl} />
                     <span className="flex-1 truncate">{category.CategoryName}</span>
                     <span className="text-xs text-muted-foreground tabular-nums">{category.ProductCount}</span>
                   </Link>

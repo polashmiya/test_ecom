@@ -45,11 +45,10 @@ export function BranchPickerDialog({
       description={description}
       footer={
         <>
-          <Button variant="outline" shape="pill" onClick={onCancel}>
+          <Button variant="outline" onClick={onCancel}>
             {t('common.cancel')}
           </Button>
           <Button
-            shape="pill"
             className="min-w-32"
             disabled={selectedId === null}
             onClick={() => selectedId !== null && onConfirm(selectedId)}

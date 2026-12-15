@@ -74,7 +74,7 @@ export function Dialog({
       <div
         className={cn(
           'relative bg-surface shadow-popover ring-1 ring-border/70',
-          drawer ? 'flex h-full flex-col pt-5' : 'max-h-[85dvh] overflow-y-auto',
+          drawer ? 'flex h-full flex-col pt-5' : 'scrollbar-none max-h-[85dvh] overflow-y-auto',
           sheet && 'rounded-t-hero px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))]',
           variant === 'center' && 'rounded-hero p-6 sm:p-8',
         )}
@@ -87,7 +87,6 @@ export function Dialog({
           <Button
             variant="ghost"
             size="icon-sm"
-            shape="pill"
             className={cn(
               'absolute right-4 bg-surface-muted text-muted-foreground hover:text-foreground',
               sheet ? 'top-6' : 'top-4',
@@ -113,7 +112,9 @@ export function Dialog({
           </div>
         )}
         {children && (
-          <div className={cn(drawer ? 'mt-4 min-h-0 flex-1 overflow-y-auto px-5 pb-5' : 'mt-6')}>{children}</div>
+          <div className={cn(drawer ? 'mt-4 scrollbar-none min-h-0 flex-1 overflow-y-auto px-5 pb-5' : 'mt-6')}>
+            {children}
+          </div>
         )}
         {footer && (
           <div

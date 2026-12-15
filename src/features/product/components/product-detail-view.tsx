@@ -17,6 +17,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { StateMessage } from '@/components/ui/state-message';
 import { StockStatus } from '@/components/ui/stock-status';
 import { useProduct } from '@/features/catalog/hooks';
+import type { ProductSummary } from '@/features/catalog/types';
+import { useProductPreview } from '@/features/catalog/use-product-preview';
 import { useLastListing } from '@/features/catalog/last-listing-store';
 import { ProductCard } from '@/features/catalog/components/product-card';
 import { ProductGrid } from '@/features/catalog/components/product-grid';
@@ -32,6 +34,7 @@ export function ProductDetailView({ itemId }: { itemId: number }) {
   const { businessUnit } = useShop();
   const buId = businessUnit.BusinessUnitID;
   const { data: product, error, isPending, refetch } = useProduct(itemId);
+  const preview = useProductPreview(itemId);
   const backHref = useLastListing((state) => state.hrefByBusinessUnit[buId]) ?? routes.products(buId);
 
   useDocumentMeta(
@@ -42,11 +45,9 @@ export function ProductDetailView({ itemId }: { itemId: number }) {
   const backLink = (
     <Link
       href={backHref}
-      className="group inline-flex h-9 shrink-0 items-center gap-2 self-start rounded-pill border border-border bg-surface pr-4 pl-1.5 text-[13px] font-semibold transition-colors hover:border-primary/40 hover:text-primary"
+      className="group inline-flex h-9 shrink-0 items-center gap-1.5 self-start rounded-control text-[13px] font-semibold text-muted-foreground transition-colors duration-300 hover:text-foreground"
     >
-      <span className="grid size-6 place-items-center rounded-pill bg-surface-muted transition-transform group-hover:-translate-x-0.5">
-        <ArrowLeft className="size-3.5" />
-      </span>
+      <ArrowLeft className="size-4 transition-transform duration-300 ease-smooth group-hover:-translate-x-1" />
       {t('product.backToProducts')}
     </Link>
   );
@@ -74,11 +75,11 @@ export function ProductDetailView({ itemId }: { itemId: number }) {
     );
   }
 
-  if (isPending) return <ProductDetailSkeleton />;
+  if (isPending) return <ProductDetailSkeleton preview={preview} />;
 
   return (
-    <div className="container-page flex flex-col gap-12 py-6 lg:gap-16 lg:py-8">
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+    <div className="container-page flex flex-col gap-10 py-4 lg:gap-14 lg:py-6">
+      <div className="-mb-5 flex flex-wrap items-center gap-x-5 gap-y-3 lg:-mb-9">
         {backLink}
         <Breadcrumb
           className="min-w-0"
@@ -92,17 +93,16 @@ export function ProductDetailView({ itemId }: { itemId: number }) {
       </div>
 
       {/* gallery | details (+ shopping info: under the details, or its own column on wide screens) */}
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.45fr)]">
+      <div className="grid items-start gap-6 lg:grid-cols-2 lg:gap-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
         <ProductGallery images={product.ImageUrls} name={product.ItemName} />
 
-        <div className="grid animate-rise items-start gap-6 xl:grid-cols-[minmax(0,1fr)_17.5rem] xl:gap-8">
-          <div className="flex flex-col gap-6">
-            <div className="flex flex-col gap-3">
-              <p className="text-eyebrow text-accent">
-                {product.CategoryName}
-                {product.SubCategoryName && <span className="text-muted-foreground"> · {product.SubCategoryName}</span>}
+        <div className="grid animate-fade-in items-start gap-8 xl:grid-cols-[minmax(0,1fr)_17rem] xl:gap-12">
+          <div className="flex max-w-2xl flex-col gap-6">
+            <div className="flex flex-col gap-2.5">
+              <p className="text-[13px] text-muted-foreground">
+                {product.BusinessUnitName} · {product.CategoryName}
               </p>
-              <h1 className="font-display text-3xl leading-[1.1] font-semibold tracking-tight text-balance sm:text-[2.6rem]">
+              <h1 className="text-2xl leading-tight font-semibold tracking-tight text-balance sm:text-[1.85rem]">
                 {product.ItemName}
               </h1>
               {(product.IsBestSelling || product.IsFeatured) && (
@@ -123,18 +123,9 @@ export function ProductDetailView({ itemId }: { itemId: number }) {
               )}
             </div>
 
-            <div className="flex flex-col gap-3 rounded-card bg-surface-muted/60 p-5 ring-1 ring-border/60">
-              <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
-                <Price
-                  value={product.Price}
-                  unit={product.UomName}
-                  className="[&>span:first-child]:font-display [&>span:first-child]:text-4xl [&>span:first-child]:font-semibold"
-                />
-                <StockStatus
-                  inStock={product.IsInStock}
-                  className="rounded-pill bg-surface px-3 py-1.5 text-[13px] shadow-sm ring-1 ring-border/60"
-                />
-              </div>
+            <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-y border-border/70 py-4">
+              <Price value={product.Price} unit={product.UomName} className="[&>span:first-child]:text-3xl" />
+              <StockStatus inStock={product.IsInStock} className="text-[13px]" />
             </div>
 
             {product.ShortDescription && (
@@ -157,14 +148,14 @@ export function ProductDetailView({ itemId }: { itemId: number }) {
               </div>
             )}
           </div>
-          <div className="xl:sticky xl:top-[calc(var(--spacing-header)+1.5rem)]">
+          <div className="xl:sticky xl:top-[calc(var(--spacing-header-full)+1.25rem)]">
             <ShoppingInfoPanel product={product} />
           </div>
         </div>
       </div>
 
       {product.DetailDescription && (
-        <section className="card-surface p-6 sm:p-10">
+        <section className="reveal card-surface p-5 sm:p-8">
           <SectionHeading title={t('product.description')} />
           <div className="max-w-3xl">
             <ProductDescription html={product.DetailDescription} />
@@ -173,8 +164,8 @@ export function ProductDetailView({ itemId }: { itemId: number }) {
       )}
 
       {product.RelatedProducts.length > 0 && (
-        <section>
-          <SectionHeading icon={<Sparkles />} title={t('product.relatedTitle')} />
+        <section className="reveal">
+          <SectionHeading title={t('product.relatedTitle')} />
           <ProductGrid>
             {product.RelatedProducts.map((related) => (
               <ProductCard key={related.ItemID} product={related} />
@@ -186,17 +177,49 @@ export function ProductDetailView({ itemId }: { itemId: number }) {
   );
 }
 
-function ProductDetailSkeleton() {
+/**
+ * Same columns as the real page, so nothing moves when the product arrives.
+ * Coming from a list, the picture, name and price are known and show at once.
+ */
+function ProductDetailSkeleton({ preview }: { preview?: ProductSummary }) {
   return (
-    <div className="container-page grid gap-8 py-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-14">
-      <Skeleton className="aspect-square rounded-hero" />
-      <div className="flex flex-col gap-4">
-        <Skeleton className="h-3 w-32" />
-        <Skeleton className="h-11 w-4/5" />
-        <Skeleton className="h-28 w-full rounded-card" />
-        <Skeleton className="h-5 w-full" />
-        <Skeleton className="h-11 w-44 rounded-pill" />
-        <Skeleton className="h-13 w-full rounded-pill" />
+    <div className="container-page flex flex-col gap-10 py-4 lg:gap-14 lg:py-6">
+      <Skeleton className="-mb-5 h-4 w-72 max-w-full lg:-mb-9" />
+      <div className="grid items-start gap-6 lg:grid-cols-2 lg:gap-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+        {preview?.ImageUrl ? (
+          <ProductGallery images={[preview.ImageUrl]} name={preview.ItemName} />
+        ) : (
+          <Skeleton className="aspect-square max-h-[38rem] w-full rounded-hero" />
+        )}
+        <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_17rem] xl:gap-12">
+          <div className="flex flex-col gap-6">
+            <div className="flex flex-col gap-3">
+              <Skeleton className="h-3.5 w-40" />
+              {preview ? (
+                <h1 className="text-2xl leading-tight font-semibold tracking-tight text-balance sm:text-[1.85rem]">
+                  {preview.ItemName}
+                </h1>
+              ) : (
+                <Skeleton className="h-8 w-4/5" />
+              )}
+            </div>
+            {preview ? (
+              <div className="border-y border-border/70 py-4">
+                <Price value={preview.Price} unit={preview.UomName} className="[&>span:first-child]:text-3xl" />
+              </div>
+            ) : (
+              <Skeleton className="h-9 w-32" />
+            )}
+            <Skeleton className="h-3.5 w-full" />
+            <Skeleton className="h-3.5 w-2/3" />
+            <div className="flex gap-3">
+              <Skeleton className="h-12 w-36" />
+              <Skeleton className="h-12 flex-1" />
+              <Skeleton className="h-12 flex-1" />
+            </div>
+          </div>
+          <Skeleton className="h-64 rounded-card" />
+        </div>
       </div>
     </div>
   );

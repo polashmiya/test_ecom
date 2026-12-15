@@ -46,7 +46,7 @@ export function CartLineRow({
   const onlyRemove = line.Issue === 'NOT_AVAILABLE' || line.Issue === 'SIZE_INVALID';
   const less = stepQuantity(line, -1);
   const stepButton =
-    'grid size-8 place-items-center rounded-pill bg-surface text-foreground shadow-sm transition-colors hover:bg-primary hover:text-primary-foreground disabled:pointer-events-none disabled:opacity-40';
+    'grid h-full w-8 place-items-center rounded-control text-foreground transition-colors duration-200 hover:text-primary disabled:pointer-events-none disabled:opacity-30';
 
   return (
     <li className="flex gap-3.5 border-b border-border/70 py-4 last:border-b-0">
@@ -93,7 +93,7 @@ export function CartLineRow({
 
         {!onlyRemove && (
           <div className="flex items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-0.5 rounded-pill bg-surface-muted p-1 ring-1 ring-border/70">
+            <div className="inline-flex h-9 items-center rounded-control border border-border">
               <button
                 type="button"
                 className={stepButton}
@@ -103,7 +103,9 @@ export function CartLineRow({
               >
                 <Minus className="size-3.5" />
               </button>
-              <span className="min-w-9 text-center text-sm font-bold tabular-nums">{formatNumber(line.Quantity)}</span>
+              <span className="min-w-8 text-center text-sm font-semibold tabular-nums">
+                {formatNumber(line.Quantity)}
+              </span>
               <button
                 type="button"
                 className={stepButton}

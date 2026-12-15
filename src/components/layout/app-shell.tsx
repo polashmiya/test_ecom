@@ -6,6 +6,7 @@ import { markAppReady } from './app-splash';
 import { ToastHost } from '@/components/ui/toast';
 import { BranchDialogHost } from '@/features/branch/components/branch-dialog-host';
 import { CartPanelHost } from '@/features/cart/components/cart-panel';
+import { FloatingCart } from '@/features/cart/components/floating-cart';
 import { SiteProvider } from '@/features/site/site-provider';
 import { MobileTabBar } from './mobile-tab-bar';
 import { SiteFooter } from './site-footer';
@@ -27,6 +28,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <SiteFooter />
         <MobileTabBar />
       </div>
+      <FloatingCart />
       <BranchDialogHost />
       <CartPanelHost />
       <ToastHost />

@@ -32,7 +32,7 @@ export function ConcernInfo({ businessUnit }: { businessUnit: BusinessUnit }) {
             href={businessUnit.ExternalLink}
             target="_blank"
             rel="noopener noreferrer"
-            className={buttonVariants({ size: 'lg', shape: 'pill' })}
+            className={buttonVariants({ size: 'lg' })}
           >
             {t('site.visitWebsite')}
             <ExternalLink />
@@ -57,7 +57,7 @@ export function ConcernInfo({ businessUnit }: { businessUnit: BusinessUnit }) {
             </ContactRow>
           )}
         </ul>
-        <ButtonLink href={routes.home()} variant="outline" shape="pill">
+        <ButtonLink href={routes.home()} variant="outline">
           {t('common.backHome')}
         </ButtonLink>
       </section>
