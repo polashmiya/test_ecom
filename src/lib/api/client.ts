@@ -9,8 +9,10 @@ export const STORE_API_PATH = '/api/store/v1';
 /**
  * While the API is rate limiting us (HTTP 429), calls fail fast here instead of
  * hitting the server again before Retry-After has passed (guide 3.8).
+ * Reads and cart writes have separate budgets on the server, so too many cart
+ * clicks must not block the catalog.
  */
-let rateLimitedUntil = 0;
+const rateLimitedUntil = { read: 0, write: 0 };
 
 function parseRetryAfter(header: string | null): number {
   const seconds = header ? Number(header) : NaN;
@@ -42,21 +44,41 @@ export function buildStoreUrl(path: string, params?: QueryParams): string {
   return url.toString();
 }
 
+interface StoreRequest {
+  method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
+  params?: QueryParams;
+  body?: unknown;
+  headers?: Record<string, string>;
+  signal?: AbortSignal;
+}
+
+/** GET a Store API endpoint and return its `data`. */
+export function storeGet<T>(path: string, params?: QueryParams, init?: { signal?: AbortSignal }): Promise<T> {
+  return storeRequest<T>(path, { params, signal: init?.signal });
+}
+
 /**
- * GET a Store API endpoint and return its `data`. Anonymous: no cookies, no
+ * Call a Store API endpoint and return its `data`. Anonymous: no cookies, no
  * credentials (guide 0.2 rule 1). Throws StoreApiError for every failure.
  */
-export async function storeGet<T>(path: string, params?: QueryParams, init?: { signal?: AbortSignal }): Promise<T> {
-  const waitSeconds = Math.ceil((rateLimitedUntil - Date.now()) / 1000);
+export async function storeRequest<T>(path: string, request: StoreRequest = {}): Promise<T> {
+  const { method = 'GET', params, body: payload, headers, signal } = request;
+  const budget = method === 'GET' ? 'read' : 'write';
+  const waitSeconds = Math.ceil((rateLimitedUntil[budget] - Date.now()) / 1000);
   if (waitSeconds > 0) throw rateLimitError(waitSeconds);
 
   let response: Response;
   try {
     response = await fetch(buildStoreUrl(path, params), {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
+      method,
+      headers: {
+        Accept: 'application/json',
+        ...(payload === undefined ? {} : { 'Content-Type': 'application/json' }),
+        ...headers,
+      },
+      body: payload === undefined ? undefined : JSON.stringify(payload),
       credentials: 'omit',
-      signal: init?.signal,
+      signal,
     });
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error;
@@ -65,7 +87,7 @@ export async function storeGet<T>(path: string, params?: QueryParams, init?: { s
 
   if (response.status === 429) {
     const seconds = parseRetryAfter(response.headers.get('Retry-After'));
-    rateLimitedUntil = Date.now() + seconds * 1000;
+    rateLimitedUntil[budget] = Date.now() + seconds * 1000;
     throw rateLimitError(seconds);
   }
 

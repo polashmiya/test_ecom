@@ -7,7 +7,15 @@ export interface Branch {
   BranchAddress: string | null;
   MobileNumber: string | null;
   Email: string | null;
+  /** The branch the server suggests first. */
+  IsDefault: boolean;
 }
+
+/** 1 = sells online, 2 = information page only (9A). */
+export type ConcernType = 1 | 2;
+
+/** 1 = logo and name, 2 = name only, 3 = logo only. */
+export type BrandingMode = 1 | 2 | 3;
 
 export interface BusinessUnit {
   BusinessUnitID: number;
@@ -18,6 +26,13 @@ export interface BusinessUnit {
   Website: string | null;
   MobileNumber: string | null;
   Email: string | null;
+  ConcernTypeID: ConcernType;
+  ConcernTypeName: string;
+  /** Relative media link, or null when the concern has no logo. */
+  LogoUrl: string | null;
+  InfoText: string | null;
+  ExternalLink: string | null;
+  ReturnPolicy: string | null;
   Branches: Branch[];
 }
 
@@ -62,7 +77,13 @@ export interface Site {
   AccountID: number;
   AccountName: string;
   Domain: string;
+  BrandingModeID: BrandingMode;
   BusinessUnits: BusinessUnit[];
   /** Group home banners + pop-up. */
   Home: PageHome;
+}
+
+/** False for an information-only concern: the catalog and the cart refuse it. */
+export function sellsOnline(businessUnit: BusinessUnit): boolean {
+  return businessUnit.ConcernTypeID !== 2;
 }

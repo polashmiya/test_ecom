@@ -1,5 +1,6 @@
 'use client';
 
+import { useQueryClient } from '@tanstack/react-query';
 import { Store } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, type ReactNode } from 'react';
@@ -14,17 +15,21 @@ import { BranchPickerDialog } from '@/features/branch/components/branch-picker-d
 import { useBranchStore, useSavedBranchId } from '@/features/branch/branch-store';
 import { BusinessUnitPopup } from '@/features/popup/components/business-unit-popup';
 import { useBusinessUnit, useSite } from '@/features/site/site-provider';
+import { sellsOnline } from '@/features/site/types';
 import { ShopProvider } from '../shop-context';
+import { ConcernInfo } from './concern-info';
 
 /**
  * Guards every /shop/[businessUnitId] page: the business unit must be one of
  * the site's, and a branch must be chosen before any catalog call (branchId is
  * required by the catalog endpoints). A direct link without a saved branch
- * opens the branch picker first (S3 "Shop now", S4).
+ * opens the branch picker first (S3 "Shop now", S4). An information-only concern
+ * shows its information page on every one of these URLs.
  */
 export function ShopGate({ children }: { children: ReactNode }) {
   const t = useT();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const params = useParams<{ businessUnitId: string }>();
   const site = useSite();
   const businessUnitId = parseId(params.businessUnitId);
@@ -39,8 +44,12 @@ export function ShopGate({ children }: { children: ReactNode }) {
     if (!businessUnit) return;
     return onApiError((error) => {
       if (hasErrorCode(error, 'BRANCH_NOT_FOUND')) clearBranch(site.AccountID, businessUnit.BusinessUnitID);
+      // the admin hid the concern or made it information-only after this page was opened
+      if (hasErrorCode(error, 'CONCERN_INFO_ONLY', 'BUSINESS_UNIT_NOT_FOUND')) {
+        queryClient.invalidateQueries({ queryKey: ['site'] });
+      }
     });
-  }, [businessUnit, clearBranch, site.AccountID]);
+  }, [businessUnit, clearBranch, queryClient, site.AccountID]);
 
   if (!businessUnit) {
     return (
@@ -51,6 +60,15 @@ export function ShopGate({ children }: { children: ReactNode }) {
         text={t('shop.notAvailableText')}
         action={<ButtonLink href={routes.home()}>{t('common.backHome')}</ButtonLink>}
       />
+    );
+  }
+
+  if (!sellsOnline(businessUnit)) {
+    return (
+      <>
+        <BusinessUnitPopup accountId={site.AccountID} businessUnitId={businessUnit.BusinessUnitID} />
+        <ConcernInfo businessUnit={businessUnit} />
+      </>
     );
   }
 

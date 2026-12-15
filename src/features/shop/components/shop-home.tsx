@@ -1,8 +1,10 @@
 'use client';
 
-import { PackageOpen } from 'lucide-react';
+import { PackageOpen, Phone } from 'lucide-react';
+import { routes } from '@/config/routes';
 import { useT } from '@/i18n/i18n-provider';
 import { useDocumentMeta } from '@/lib/hooks/use-document-meta';
+import { ButtonLink, buttonVariants } from '@/components/ui/button';
 import { QueryError } from '@/components/ui/query-error';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StateMessage } from '@/components/ui/state-message';
@@ -21,14 +23,51 @@ import { CatalogLayout } from './catalog-layout';
  */
 export function ShopHome() {
   const t = useT();
-  const { site, businessUnit } = useShop();
+  const { site, businessUnit, branch } = useShop();
   const { data, error, isPending, refetch } = useStorefront();
-  useDocumentMeta(`${businessUnit.BusinessUnitName} | ${site.AccountName}`);
+  const unitName = businessUnit.BusinessUnitName;
+  useDocumentMeta(unitName === site.AccountName ? unitName : `${unitName} | ${site.AccountName}`);
 
   if (error && !data) {
     return (
       <div className="container-page py-10">
         <QueryError error={error} onRetry={() => refetch()} />
+      </div>
+    );
+  }
+
+  // A concern whose products are not on the site yet: no empty category panel.
+  if (data && data.Categories.TotalProductCount === 0) {
+    const phone = branch.MobileNumber || businessUnit.MobileNumber;
+    return (
+      <div className="container-page flex flex-col gap-6 py-6 lg:py-8">
+        {data.Banners.length > 0 && (
+          <BannerSlider
+            banners={data.Banners}
+            fallback={{ title: businessUnit.BusinessUnitName, text: t('banner.fallbackText') }}
+          />
+        )}
+        <StateMessage
+          className="min-h-[45dvh] justify-center"
+          icon={<PackageOpen />}
+          title={t('shop.comingSoonTitle')}
+          text={t('shop.comingSoonText', { name: businessUnit.BusinessUnitName })}
+          action={
+            <>
+              {phone && (
+                <a href={`tel:${phone}`} className={buttonVariants({ shape: 'pill' })}>
+                  <Phone />
+                  {t('product.callNumber', { number: phone })}
+                </a>
+              )}
+              {site.BusinessUnits.length > 1 && (
+                <ButtonLink href={routes.home()} variant="outline" shape="pill">
+                  {t('shop.allConcerns')}
+                </ButtonLink>
+              )}
+            </>
+          }
+        />
       </div>
     );
   }

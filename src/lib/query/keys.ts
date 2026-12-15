@@ -19,4 +19,6 @@ export const queryKeys = {
   categories: (scope: ShopScope) => ['categories', scope] as const,
   products: (scope: ShopScope, filter: ProductListFilter) => ['products', scope, filter] as const,
   product: (scope: ShopScope, itemId: number) => ['product', scope, itemId] as const,
+  cart: (scope: ShopScope) => ['cart', scope] as const,
+  cartSummary: (accountId: number) => ['cart-summary', accountId] as const,
 };

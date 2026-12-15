@@ -2,7 +2,7 @@
 
 Public e-commerce site (shop) for the RediX ERP. Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · TanStack Query · Zustand.
 
-The admin / back panel is a separate project. This app only reads the public **Store API** (`/api/store/v1/...`) described in _Ecommerce-Backend-Changes-FrontEnd-Guide_ (section 3, storefront tasks S1–S9).
+The admin / back panel is a separate project. This app only uses the public **Store API** (`/api/store/v1/...`) described in _Ecommerce-Backend-Changes-FrontEnd-Guide_ (version of 14 Dec 2026: sections 3 and 3A, storefront tasks S1–S11).
 
 ## Run
 
@@ -27,7 +27,7 @@ npm run format       # prettier (incl. Tailwind class order)
 | Every button style                                                               | `src/components/ui/button.tsx` (`buttonVariants`)                                                                               |
 | UI text / languages                                                              | `src/i18n/messages/en.ts`, languages registered in `src/i18n/config.ts`                                                         |
 | Rows per home section, page size, banner speed, currency, start-up loader design | `src/config/store.ts` (preview the loaders at `/dev/loaders` in dev)                                                            |
-| Features not built on the backend (cart)                                         | `src/config/features.ts`                                                                                                        |
+| Features not built on the backend (checkout)                                     | `src/config/features.ts`                                                                                                        |
 | Logo                                                                             | `src/config/brand.ts` + `public/brand/logo.png` (the site name comes from the API)                                              |
 | URLs                                                                             | `src/config/routes.ts`                                                                                                          |
 
@@ -77,6 +77,7 @@ src/
   features/               one folder per domain, each with types / api / hooks / components
     site/                 by-domain, group home, concerns (S1, S2)
     branch/               branch choice and picker (S4)
+    cart/                 guest cart: key, API, drawer, badge (S10, S11)
     shop/                 shop scope context, gate, unit home (S5)
     banners/              banner slider (S3)
     popup/                pop-up banner + frequency rules (S8)
@@ -91,14 +92,16 @@ src/
 - Store envelope + HTTP status → `StoreApiError` with `code` (`src/lib/api/client.ts`). 404 codes show "not found" states; 429 blocks further calls until `Retry-After` and shows a friendly message (never retried in a loop); network / 5xx get one retry and a retry button.
 - Branch-dependent data has `branchId` in its query key: a branch change refetches and late responses for the old branch are ignored.
 - Lists are shown in API order (no client re-sorting). Stock is only "In stock" / "Out of stock". Price is the regular price; the only badge from banners is `OfferText`.
-- Cart, checkout, login and orders are not built on the backend: their buttons are visible but disabled (`features.cart = false`), and no URL is called for them. The product page still keeps the chosen size and quantity.
+- **Cart** (3A): the `CartKey` is kept in localStorage per account and sent as `X-Cart-Key`. A `null` key in a response is never stored (the API answers null for a concern without a cart, while the key still holds other concerns' carts). Writes run one after another, because two first adds without a key would create two carts. A line is removed with `PUT` quantity 0, not `DELETE`, so the rest of the cart is checked against the branch now chosen.
+- **Concerns** (9A): shown in API order with the admin's branding mode. An information-only concern shows an information page on all its URLs and never calls the catalog or cart.
+- Checkout, login and orders are not built on the backend: the checkout button is visible but disabled (`features.checkout = false`), and no URL is called for it.
 - The pop-up: "Once per visit" remembers `BannerID` + `VersionNo` in sessionStorage (a higher version shows again); "Every time" shows on each page open.
 - `DetailDescription` HTML is sanitised (DOMPurify) before rendering.
 
 ## Open questions for the backend
 
-1. The deployed server answers only `site/by-domain`; the other store endpoints (`site/home`, `catalog/*`, `media/*`) return 401, so this build is not deployed yet. Also `Account.Domain` is not set: `shop.princebazar.com` gives `SITE_NOT_FOUND` (script 04).
-2. Please add `Access-Control-Expose-Headers: Retry-After` so the browser can read it on 429 (until then the app waits 60 s).
+1. The deployed server still runs an old build: only `site/by-domain` answers, the other store endpoints return 401.
+2. Deploy the change that lists `Retry-After` in `Access-Control-Expose-Headers` (until then the app waits 60 s on 429).
 3. "Every time the page opens" pop-up: is "each page open" a full page load / entering the group home or a unit (current behaviour), or every route change?
 4. Banners have no image or colour in the API; slides use theme gradients. Is a banner image planned?
-5. No logo per account / business unit in the API; the logo is a static file for now.
+5. The site (account) logo is still a static file; concern logos come from the API.

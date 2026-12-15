@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { ShoppingBag, Sparkles, TrendingUp } from 'lucide-react';
-import { features } from '@/config/features';
 import { routes } from '@/config/routes';
 import { useT } from '@/i18n/i18n-provider';
 import { cn } from '@/lib/utils/cn';
@@ -10,6 +9,7 @@ import { ApiImage } from '@/components/ui/api-image';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Price } from '@/components/ui/price';
+import { useAddToCart } from '@/features/cart/use-add-to-cart';
 import { useShop } from '@/features/shop/shop-context';
 import type { ProductSummary } from '../types';
 
@@ -17,6 +17,7 @@ import type { ProductSummary } from '../types';
 export function ProductCard({ product, className }: { product: ProductSummary; className?: string }) {
   const t = useT();
   const { businessUnit } = useShop();
+  const { add, isPending } = useAddToCart();
   const href = routes.product(businessUnit.BusinessUnitID, product.ItemID);
 
   return (
@@ -68,9 +69,9 @@ export function ProductCard({ product, className }: { product: ProductSummary; c
             variant="soft"
             block
             className="relative z-10 mt-1"
-            disabled={!features.cart}
+            disabled={isPending}
+            onClick={() => add({ itemId: product.ItemID, sizeId: null, quantity: 1 })}
             aria-label={`${t('product.addToCart')}: ${product.ItemName}`}
-            title={features.cart ? undefined : t('product.cartComingSoon')}
           >
             <ShoppingBag />
             <span className="truncate">{t('product.addToCart')}</span>

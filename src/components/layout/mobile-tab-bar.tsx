@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ChevronRight, Home, LayoutGrid, Phone, Search, Store } from 'lucide-react';
+import { ChevronRight, Home, LayoutGrid, Phone, Search, ShoppingBag, Store } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { usePathname } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
@@ -11,13 +11,16 @@ import { queryKeys, type ShopScope } from '@/lib/query/keys';
 import { cn } from '@/lib/utils/cn';
 import { Dialog } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useCartPanel } from '@/features/cart/cart-panel-store';
+import { CartCountBadge } from '@/features/cart/components/cart-button';
+import { useCartCount } from '@/features/cart/hooks';
 import { fetchCategories } from '@/features/catalog/api';
 import { CategoryAvatar } from '@/features/catalog/components/category-avatar';
 import { useActiveShop } from '@/features/shop/use-active-shop';
 import { mobileSearchInputId } from './site-header';
 
 /**
- * Phone-only bottom navigation inside a shop: Home · Categories · Search · Call.
+ * Phone-only bottom navigation inside a shop: Home · Categories · Search · Cart · Call.
  * "Categories" opens a bottom sheet, "Search" focuses the header search box,
  * "Call" dials the branch (or the business unit's help line).
  */
@@ -46,7 +49,7 @@ export function MobileTabBar() {
         aria-label={t('header.mobileNav')}
         className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
       >
-        <div className={cn('grid h-16', phone ? 'grid-cols-4' : 'grid-cols-3')}>
+        <div className={cn('grid h-16', phone ? 'grid-cols-5' : 'grid-cols-4')}>
           <TabLink href={routes.shop(buId)} active={pathname === routes.shop(buId)} icon={<Home />}>
             {t('header.home')}
           </TabLink>
@@ -56,6 +59,7 @@ export function MobileTabBar() {
           <TabButton icon={<Search />} onClick={focusSearch}>
             {t('header.search')}
           </TabButton>
+          <CartTab accountId={site.AccountID} businessUnitId={buId} />
           {phone && (
             <a href={`tel:${phone}`} className={tabClass(false)}>
               <TabIcon active={false}>
@@ -73,6 +77,25 @@ export function MobileTabBar() {
         scope={{ accountId: site.AccountID, businessUnitId: buId, branchId: branch.BranchID }}
       />
     </>
+  );
+}
+
+function CartTab({ accountId, businessUnitId }: { accountId: number; businessUnitId: number }) {
+  const { t } = useI18n();
+  const open = useCartPanel((state) => state.open);
+  const count = useCartCount(accountId, businessUnitId);
+  return (
+    <TabButton
+      icon={
+        <span className="relative">
+          <ShoppingBag />
+          <CartCountBadge count={count} />
+        </span>
+      }
+      onClick={open}
+    >
+      {t('cart.tab')}
+    </TabButton>
   );
 }
 

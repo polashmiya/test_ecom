@@ -1,6 +1,6 @@
 'use client';
 
-import { Headset, MapPin, Phone, Scale } from 'lucide-react';
+import { Headset, MapPin, Phone, RotateCcw, Scale } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useT } from '@/i18n/i18n-provider';
 import { useBranchDialog } from '@/features/branch/branch-dialog-store';
@@ -9,8 +9,8 @@ import { useShop } from '@/features/shop/shop-context';
 
 /**
  * "Shopping info" beside the product: the branch whose price and stock are
- * shown (with a quick change), its phone, the help line, and the weight note
- * for items sold by weight. Only real API data, no invented promises.
+ * shown (with a quick change), its phone, the help line, the return policy, and
+ * the weight note for items sold by weight. Only real API data, no invented promises.
  */
 export function ShoppingInfoPanel({ product }: { product: ProductDetail }) {
   const t = useT();
@@ -52,6 +52,12 @@ export function ShoppingInfoPanel({ product }: { product: ProductDetail }) {
             <a href={`tel:${helpLine}`} className="font-semibold text-foreground hover:text-primary">
               {helpLine}
             </a>
+          </InfoRow>
+        )}
+
+        {businessUnit.ReturnPolicy && (
+          <InfoRow icon={<RotateCcw />} label={t('product.returnPolicy')}>
+            <span className="whitespace-pre-line">{businessUnit.ReturnPolicy}</span>
           </InfoRow>
         )}
 

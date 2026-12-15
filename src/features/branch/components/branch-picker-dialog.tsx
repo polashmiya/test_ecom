@@ -11,7 +11,7 @@ import type { BusinessUnit } from '@/features/site/types';
 interface BranchPickerDialogProps {
   open: boolean;
   businessUnit: BusinessUnit;
-  /** Branch to preselect; the first branch when null (S4). */
+  /** Branch to preselect; the server's default branch when null (S4). */
   initialBranchId: number | null;
   onConfirm: (branchId: number) => void;
   onCancel: () => void;
@@ -29,7 +29,7 @@ export function BranchPickerDialog({
   const branches = businessUnit.Branches;
   const firstId = branches.some((b) => b.BranchID === initialBranchId)
     ? initialBranchId
-    : (branches[0]?.BranchID ?? null);
+    : ((branches.find((b) => b.IsDefault) ?? branches[0])?.BranchID ?? null);
   const [selectedId, setSelectedId] = useState<number | null>(firstId);
 
   const description =
@@ -59,7 +59,7 @@ export function BranchPickerDialog({
         </>
       }
     >
-      <div role="radiogroup" aria-label={t('branch.pickTitle')} className="grid gap-2.5">
+      <div role="radiogroup" aria-label={t('branch.pickTitle')} className="grid grid-cols-1 gap-2.5">
         {branches.map((branch) => {
           const selected = branch.BranchID === selectedId;
           return (

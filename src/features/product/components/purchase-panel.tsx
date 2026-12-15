@@ -1,51 +1,47 @@
 'use client';
 
-import { Info, Phone, ShoppingCart, Zap } from 'lucide-react';
+import { Phone, ShoppingCart, Zap } from 'lucide-react';
 import { useState } from 'react';
 import { features } from '@/config/features';
 import { storeConfig } from '@/config/store';
 import { useI18n } from '@/i18n/i18n-provider';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { ChipButton } from '@/components/ui/chip';
+import type { CartItemInput } from '@/features/cart/types';
+import { useAddToCart } from '@/features/cart/use-add-to-cart';
 import type { ProductDetail } from '@/features/catalog/types';
 import { useShop } from '@/features/shop/shop-context';
 import { QuantityStepper } from './quantity-stepper';
-
-/** The line the cart will need once it exists: SizeID is kept with it (3.6). */
-export interface PurchaseSelection {
-  itemId: number;
-  sizeId: number | null;
-  quantity: number;
-}
 
 /**
  * Size, quantity with a live total, Add to cart / Buy now (S7).
  *  - IsSizeRequired: size buttons, none preselected; buying stays disabled until one is picked.
  *  - Out of stock: quantity and buttons disabled.
- *  - The cart is not built (features.cart = false): both buttons stay disabled,
- *    but size and quantity are kept in state for when it is. Meanwhile an
- *    "Order by phone" card calls the branch (or the business unit's help line).
+ *  - "Buy now" adds the product and opens the cart.
+ *  - Checkout is not built (features.checkout = false): meanwhile an "Order by
+ *    phone" card calls the branch (or the business unit's help line).
  */
 export function PurchasePanel({ product }: { product: ProductDetail }) {
   const { t, formatPrice } = useI18n();
   const { businessUnit, branch } = useShop();
   const phone = branch.MobileNumber || businessUnit.MobileNumber;
   const step = product.AllowDecimalQuantity ? storeConfig.decimalQuantityStep : 1;
-  const [selection, setSelection] = useState<PurchaseSelection>({ itemId: product.ItemID, sizeId: null, quantity: 1 });
+  const [selection, setSelection] = useState<CartItemInput>({ itemId: product.ItemID, sizeId: null, quantity: 1 });
   const [triedWithoutSize, setTriedWithoutSize] = useState(false);
+  const { add, isPending } = useAddToCart();
 
   const needsSize = product.IsSizeRequired && selection.sizeId === null;
-  // Real disabled state: no cart yet, or nothing to sell. A missing size only
-  // looks disabled, so a click can explain why ("Select a size").
-  const disabled = !features.cart || !product.IsInStock;
+  // Real disabled state: nothing to sell, or a request is running. A missing size
+  // only looks disabled, so a click can explain why ("Select a size").
+  const disabled = !product.IsInStock || isPending;
   const total = Math.round(product.Price * selection.quantity * 100) / 100;
 
-  const attempt = () => {
+  const attempt = (openCart: boolean) => {
     if (needsSize) {
       setTriedWithoutSize(true);
       return;
     }
-    // Cart endpoints come later (guide 11); `selection` is what they will take.
+    add(selection, { openCart });
   };
 
   return (
@@ -109,7 +105,7 @@ export function PurchasePanel({ product }: { product: ProductDetail }) {
           className="aria-disabled:pointer-events-auto sm:flex-1"
           disabled={disabled}
           aria-disabled={needsSize || undefined}
-          onClick={attempt}
+          onClick={() => attempt(false)}
         >
           <ShoppingCart />
           {t('product.addToCart')}
@@ -121,33 +117,27 @@ export function PurchasePanel({ product }: { product: ProductDetail }) {
           className="aria-disabled:pointer-events-auto sm:flex-1"
           disabled={disabled}
           aria-disabled={needsSize || undefined}
-          onClick={attempt}
+          onClick={() => attempt(true)}
         >
           <Zap />
           {t('product.buyNow')}
         </Button>
       </div>
-      {!features.cart &&
-        (phone ? (
-          <div className="flex flex-col gap-4 rounded-card bg-primary-soft p-4 sm:flex-row sm:items-center">
-            <span className="grid size-11 shrink-0 place-items-center rounded-pill bg-primary text-primary-foreground shadow-glow">
-              <Phone className="size-5" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="font-semibold text-foreground">{t('product.orderByPhone')}</p>
-              <p className="text-[13px] leading-snug text-muted-foreground">{t('product.orderByPhoneText')}</p>
-            </div>
-            <a href={`tel:${phone}`} className={buttonVariants({ shape: 'pill', className: 'shrink-0' })}>
-              <Phone />
-              {t('product.callNumber', { number: phone })}
-            </a>
+      {!features.checkout && phone && (
+        <div className="flex flex-col gap-4 rounded-card bg-primary-soft p-4 sm:flex-row sm:items-center">
+          <span className="grid size-11 shrink-0 place-items-center rounded-pill bg-primary text-primary-foreground shadow-glow">
+            <Phone className="size-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold text-foreground">{t('product.orderByPhone')}</p>
+            <p className="text-[13px] leading-snug text-muted-foreground">{t('product.orderByPhoneText')}</p>
           </div>
-        ) : (
-          <p className="-mt-1 flex items-center justify-center gap-2 rounded-pill bg-surface-muted py-2 text-xs font-medium text-muted-foreground">
-            <Info className="size-3.5 shrink-0" />
-            {t('product.cartComingSoon')}
-          </p>
-        ))}
+          <a href={`tel:${phone}`} className={buttonVariants({ shape: 'pill', className: 'shrink-0' })}>
+            <Phone />
+            {t('product.callNumber', { number: phone })}
+          </a>
+        </div>
+      )}
     </div>
   );
 }

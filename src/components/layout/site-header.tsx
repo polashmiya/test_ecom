@@ -9,8 +9,11 @@ import { LanguageSwitcher } from '@/i18n/components/language-switcher';
 import { useT } from '@/i18n/i18n-provider';
 import { cn } from '@/lib/utils/cn';
 import { useBranchDialog } from '@/features/branch/branch-dialog-store';
+import { CartButton } from '@/features/cart/components/cart-button';
 import { CategoryMenu } from '@/features/catalog/components/category-menu';
 import { useActiveShop } from '@/features/shop/use-active-shop';
+import { ConcernBrand } from '@/features/site/components/concern-brand';
+import { useOpenConcern } from '@/features/site/use-open-concern';
 import { ThemeSwitcher } from '@/theme/components/theme-switcher';
 
 /**
@@ -72,7 +75,7 @@ function TopStrip() {
 
 function BrandBand() {
   const t = useT();
-  const { site, businessUnit, branch } = useActiveShop();
+  const { site, businessUnit, branch, canShop } = useActiveShop();
   const openBranchDialog = useBranchDialog((state) => state.open);
 
   return (
@@ -108,7 +111,7 @@ function BrandBand() {
           </button>
         )}
 
-        {businessUnit ? (
+        {businessUnit && canShop ? (
           <HeaderSearch
             businessUnitId={businessUnit.BusinessUnitID}
             className="mx-auto hidden max-w-2xl flex-1 md:flex"
@@ -120,11 +123,14 @@ function BrandBand() {
         <div className="ml-auto flex shrink-0 items-center gap-1.5 md:ml-0">
           <LanguageSwitcher className="max-sm:w-10 max-sm:justify-center max-sm:px-0 max-sm:[&>span]:sr-only" />
           <ThemeSwitcher buttonClassName="rounded-pill border border-border bg-surface hover:border-primary/40" />
+          {businessUnit && branch && (
+            <CartButton accountId={site.AccountID} businessUnitId={businessUnit.BusinessUnitID} />
+          )}
         </div>
       </div>
 
       {/* phones: search always in view, under the logo row */}
-      {businessUnit && (
+      {businessUnit && canShop && (
         <div className="container-page pb-3 md:hidden">
           <HeaderSearch id={mobileSearchInputId} businessUnitId={businessUnit.BusinessUnitID} compact />
         </div>
@@ -197,7 +203,7 @@ function NavBar() {
   const t = useT();
   const router = useRouter();
   const { site, businessUnit, branch } = useActiveShop();
-  const openBranchDialog = useBranchDialog((state) => state.open);
+  const openConcern = useOpenConcern();
 
   const tabClass = (active: boolean) =>
     cn(
@@ -234,12 +240,10 @@ function NavBar() {
                 key={bu.BusinessUnitID}
                 type="button"
                 aria-current={active ? 'page' : undefined}
-                onClick={() =>
-                  active ? router.push(routes.shop(bu.BusinessUnitID)) : openBranchDialog(bu.BusinessUnitID)
-                }
+                onClick={() => (active ? router.push(routes.shop(bu.BusinessUnitID)) : openConcern(bu))}
                 className={tabClass(active)}
               >
-                {bu.BusinessUnitName}
+                <ConcernBrand businessUnit={bu} />
               </button>
             );
           })}
