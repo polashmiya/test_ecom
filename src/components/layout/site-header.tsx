@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ChevronDown, Headset, Home, Mail, MapPin, Phone, Search } from 'lucide-react';
+import { ChevronDown, Headset, Mail, MapPin, Phone, Search } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { brandConfig } from '@/config/brand';
 import { routes } from '@/config/routes';
@@ -232,9 +232,6 @@ function NavBar() {
         )}
 
         <div className="-mx-1 scrollbar-none flex min-w-0 flex-1 items-center gap-1 overflow-x-auto px-1">
-          <Link href={routes.home()} className={tabClass(!businessUnit)} aria-label={t('header.home')}>
-            <Home className="size-4" />
-          </Link>
           {site.BusinessUnits.map((bu) => {
             const active = bu.BusinessUnitID === businessUnit?.BusinessUnitID;
             return (
