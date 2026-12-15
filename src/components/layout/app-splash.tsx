@@ -85,18 +85,18 @@ function SkeletonLoader() {
           <Bone className="h-9 w-24" />
         </div>
       </div>
-      <div className="container-page grid flex-1 items-start gap-6 py-4 lg:grid-cols-[15rem_minmax(0,1fr)] lg:py-6">
-        <div className="hidden flex-col gap-4 card-surface p-4 lg:flex">
-          {Array.from({ length: 10 }, (_, i) => (
-            <Bone key={i} className="h-4" />
+      <div className="container-page grid flex-1 gap-5 py-4 lg:grid-cols-[16rem_minmax(0,1fr)] lg:pt-0">
+        <div className="hidden flex-col gap-7 self-start card-surface rounded-t-none px-4 py-5 lg:flex">
+          {Array.from({ length: 14 }, (_, i) => (
+            <Bone key={i} className="h-3.5" />
           ))}
         </div>
-        <div className="flex min-w-0 flex-col gap-8">
+        <div className="flex min-w-0 flex-col gap-8 lg:pt-4">
           <Bone className="h-64 rounded-hero sm:h-72 lg:h-80" />
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 xl:grid-cols-5">
             {Array.from({ length: 5 }, (_, i) => (
               <div key={i} className="flex flex-col gap-3 overflow-hidden card-surface pb-4">
-                <Bone className="aspect-square w-full rounded-none" />
+                <Bone className="h-36 w-full rounded-none sm:h-44" />
                 <Bone className="mx-3.5 h-3 w-4/5" />
                 <Bone className="mx-3.5 h-4 w-1/3" />
               </div>

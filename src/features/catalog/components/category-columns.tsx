@@ -11,24 +11,24 @@ import { CategoryIcon } from './category-icon';
 
 /**
  * Categories with the hovered one's sub-categories in a second column that sits
- * directly against the first, at the same height. Used by the sidebar and by
- * "Shop by category" in the header, so both look and work the same. Desktop only.
+ * directly against the first, at the same height. Sits under "Shop by category":
+ * as part of the home page, and as its drop-down everywhere else. Desktop only.
  */
 export function CategoryColumns({
   data,
   buId,
   activeCategoryId = null,
   activeSubId,
-  allActive = false,
   onNavigate,
+  id,
   className,
 }: {
   data: CategoryList;
   buId: number;
   activeCategoryId?: number | null;
   activeSubId?: number;
-  allActive?: boolean;
   onNavigate?: () => void;
+  id?: string;
   className?: string;
 }) {
   const { t, formatNumber } = useI18n();
@@ -54,18 +54,25 @@ export function CategoryColumns({
 
   return (
     <div
+      id={id}
       onMouseLeave={leave}
       onBlur={(event: FocusEvent<HTMLDivElement>) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) leave();
       }}
       onKeyDown={(event) => event.key === 'Escape' && leave()}
-      className={cn('relative flex flex-col card-surface', showSubs && 'rounded-r-none', className)}
+      className={cn(
+        'relative flex flex-col card-surface rounded-t-none rounded-bl-none',
+        // the panel's white runs on to the left edge of the screen
+        'before:absolute before:top-0 before:right-full before:-bottom-px before:w-screen before:border-b before:border-border/70 before:bg-surface',
+        showSubs && 'rounded-r-none',
+        className,
+      )}
     >
       <ul className="relative scrollbar-none min-h-0 flex-1 overflow-y-auto overscroll-contain py-2">
         <li
           aria-hidden
           className={cn(
-            'pointer-events-none absolute inset-x-0 top-0 h-11 bg-surface-muted transition-[translate,opacity] duration-250 ease-smooth',
+            'pointer-events-none absolute inset-x-0 top-0 h-10.5 bg-surface-muted transition-[translate,opacity] duration-250 ease-smooth',
             glide.visible ? 'opacity-100' : 'opacity-0',
           )}
           style={{ translate: `0 ${glide.top}px` }}
@@ -79,7 +86,7 @@ export function CategoryColumns({
           }
           label={t('catalog.allProducts')}
           count={formatNumber(data.TotalProductCount)}
-          active={allActive}
+          active={false}
           onEnter={(line) => enter(null, line)}
           onNavigate={navigate}
         />
@@ -100,7 +107,7 @@ export function CategoryColumns({
       </ul>
 
       {showSubs && (
-        <div className="absolute inset-y-0 left-full z-30 w-64 animate-fade-in overflow-hidden rounded-r-card border-l border-border bg-surface shadow-popover">
+        <div className="absolute inset-y-0 left-full z-30 w-64 animate-fade-in overflow-hidden rounded-br-card border-l border-border bg-surface shadow-popover">
           {/* a new key fades the next category's list in */}
           <ul
             key={hovered.CategoryID}
@@ -115,7 +122,7 @@ export function CategoryColumns({
                     onClick={navigate}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'flex h-11 items-center gap-3 px-5 text-sm transition-colors duration-200 hover:bg-surface-muted hover:text-primary',
+                      'flex h-10.5 items-center gap-3 px-5 text-sm transition-colors duration-200 hover:bg-surface-muted hover:text-primary',
                       active ? 'font-semibold text-primary' : 'text-foreground/85',
                     )}
                   >
@@ -163,7 +170,7 @@ function Line({
         onFocus={(event) => onEnter(event.currentTarget.parentElement!)}
         aria-current={active ? 'page' : undefined}
         className={cn(
-          'relative flex h-11 items-center gap-3 pr-3 pl-4 text-sm transition-colors duration-200 hover:text-primary',
+          'relative flex h-10.5 items-center gap-3 pr-3 pl-4 text-sm transition-colors duration-200 hover:text-primary',
           active || hovered ? 'text-primary' : 'text-foreground/85',
           active && 'font-semibold',
         )}

@@ -31,7 +31,7 @@ export function ProductCard({ product, className }: { product: ProductSummary; c
           path={product.ImageUrl}
           alt={product.ItemName}
           className={cn(
-            'aspect-square w-full object-contain p-5 transition-transform duration-700 ease-smooth group-hover:scale-[1.05]',
+            'h-36 w-full object-contain p-3 transition-transform duration-700 ease-smooth group-hover:scale-[1.05] sm:h-44 sm:p-4',
             !product.IsInStock && 'opacity-50 grayscale-[40%]',
           )}
           placeholderClassName="bg-surface-muted p-0"
@@ -43,7 +43,7 @@ export function ProductCard({ product, className }: { product: ProductSummary; c
         )}
       </Link>
 
-      <div className="flex flex-1 flex-col gap-3 p-3 sm:p-3.5">
+      <div className="flex flex-1 flex-col gap-2 p-3">
         <h3 className="line-clamp-2 min-h-10 text-[13.5px] leading-5 font-medium text-foreground/90">
           <Link href={href} className="transition-colors group-hover:text-primary after:absolute after:inset-0">
             {product.ItemName}

@@ -15,8 +15,8 @@ export function ProductGrid({ children, className }: { children: ReactNode; clas
 export function ProductCardSkeleton() {
   return (
     <div className="flex flex-col overflow-hidden card-surface">
-      <Skeleton className="aspect-square w-full rounded-none" />
-      <div className="flex flex-col gap-3 p-3 sm:p-3.5">
+      <Skeleton className="h-36 w-full rounded-none sm:h-44" />
+      <div className="flex flex-col gap-2 p-3">
         <div className="flex h-10 flex-col justify-center gap-2">
           <Skeleton className="h-3 w-11/12" />
           <Skeleton className="h-3 w-3/5" />

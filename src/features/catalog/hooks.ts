@@ -8,13 +8,12 @@ import { fetchCategories, fetchProduct, fetchProducts, fetchStorefront } from '.
 import type { ProductListFilter } from './types';
 
 /** Business unit home (S5). Also fills the category cache, so the panel needs no second call. */
-export function useStorefront({ enabled = true }: { enabled?: boolean } = {}) {
+export function useStorefront() {
   const scope = useShopScope();
   const queryClient = useQueryClient();
   const perRow = storeConfig.homeRowProductCount;
   return useQuery({
     queryKey: queryKeys.storefront(scope, perRow),
-    enabled,
     queryFn: async ({ signal }) => {
       const data = await fetchStorefront(scope, perRow, signal);
       queryClient.setQueryData(queryKeys.categories(scope), data.Categories);
@@ -24,11 +23,10 @@ export function useStorefront({ enabled = true }: { enabled?: boolean } = {}) {
 }
 
 /** Category tree with counts (3.3). Counts do not change with the branch except InStockCount. */
-export function useCategories({ enabled = true }: { enabled?: boolean } = {}) {
+export function useCategories() {
   const scope = useShopScope();
   return useQuery({
     queryKey: queryKeys.categories(scope),
-    enabled,
     queryFn: ({ signal }) => fetchCategories(scope, signal),
   });
 }
